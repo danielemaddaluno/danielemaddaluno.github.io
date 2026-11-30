@@ -7,80 +7,202 @@
  */
 window.PORTFOLIO = {
     github: {
-        // Public repositories of this user/organization are listed automatically.
-        user: 'madxit',
-        // How long the GitHub API response is reused from localStorage.
-        // Unauthenticated API calls are limited to 60 per hour per visitor IP.
+        // Every public, non-fork repository of these accounts is listed automatically.
+        accounts: ['madxit'],
+        // Single repositories from other accounts, as "owner/name". Only these are listed.
+        repos: [
+            'danielemaddaluno/Android-Update-Checker',
+            'danielemaddaluno/school-sistemi3',
+            'danielemaddaluno/school-course-machinelearning',
+            'danielemaddaluno/chocobuzzi',
+            'danielemaddaluno/latex-yml',
+        ],
+        // How long the GitHub API responses are reused from localStorage.
+        // Unauthenticated API calls are limited to 60 per hour per visitor IP;
+        // each refresh costs one call per account involved.
         cacheMinutes: 60,
     },
 
-    // The context a project belongs to: shown as a tag above each project and
-    // as a filter above the list. Order here is the order of the filters.
-    // The key is the category id; its color lives in style.css (--cat-<id>).
-    categories: {
-        software: { title: 'Software', description: 'Developer tools, apps and platforms' },
+    // What a project is. One filter per type above the list (in this order),
+    // and a neutral label on each project. The filter link is #<title in lowercase>.
+    types: {
+        app: { title: 'Apps', label: 'App', description: 'Desktop and web apps, browser extensions and platforms' },
+        tool: { title: 'Tools', label: 'Tool', description: 'Scripts and ready-made environments that automate a job' },
+        library: { title: 'Libraries', label: 'Library', description: 'Code to reuse in your own projects' },
+        template: { title: 'Templates', label: 'Template', description: 'Starters and examples to build on' },
+        course: { title: 'Courses', label: 'Course', description: 'Slides and code from my classes' },
+    },
+    defaultType: 'app',
+
+    // Where a project belongs: the colored tag on each project.
+    // Each id needs a color token --ctx-<id> in style.css.
+    contexts: {
+        tech: { title: 'Tech', description: 'Software and developer tools' },
         education: { title: 'Education', description: 'Built for schools, teachers and students' },
         trading: { title: 'Trading', description: 'Tools and research for the financial markets' },
     },
+    defaultContext: 'tech',
 
-    // Category for repositories that have no override and no matching topic.
-    defaultCategory: 'software',
-
-    // GitHub topic -> category. Add a topic to a repo on GitHub to tag it
-    // without touching this site.
+    // GitHub topics recognized on repositories: add a topic on GitHub to set a
+    // project's type or context without editing this file.
     topics: {
-        education: 'education',
-        school: 'education',
-        teaching: 'education',
-        trading: 'trading',
-        finance: 'trading',
-        'algorithmic-trading': 'trading',
-        software: 'software',
-        developer: 'software',
+        education: { context: 'education' },
+        school: { context: 'education' },
+        teaching: { context: 'education' },
+        trading: { context: 'trading' },
+        finance: { context: 'trading' },
+        'algorithmic-trading': { context: 'trading' },
+        app: { type: 'app' },
+        'chrome-extension': { type: 'app' },
+        tool: { type: 'tool' },
+        library: { type: 'library' },
+        template: { type: 'template' },
+        boilerplate: { type: 'template' },
+        course: { type: 'course' },
+        slides: { type: 'course' },
     },
 
     // Repositories with this GitHub topic are never shown.
     hideTopic: 'portfolio-hide',
 
-    // Per-repository overrides, keyed by repository name. Every field is optional:
-    //   category, title, description (English), tech: [..], links: [{label, url}],
+    // Per-repository overrides, keyed by repository name (names must be unique
+    // across accounts). Every field is optional:
+    //   type, context, title, description (English), tech: [..],
+    //   links: [{label, url}] (added after "Source"),
+    //   homepage: 'url' to replace the repo's website link, or false to hide it,
     //   featured: true (listed first), hidden: true.
     // These entries are also the fallback list when the GitHub API is unreachable.
     repos: {
+        // ---------- Apps ----------
         moka: {
-            category: 'software',
+            type: 'app',
+            context: 'tech',
             title: 'Moka',
             description: 'Lightweight, portable desktop tool for Windows, macOS and Linux that spins up mock HTTP APIs in seconds: define paths, methods, status codes and JSON responses, then watch requests arrive in real time.',
             tech: ['Kotlin'],
         },
         adbmime: {
-            category: 'software',
+            type: 'app',
+            context: 'tech',
             title: 'AdbMime',
             description: 'Web console to discover, connect and manage many Android devices over ADB at once: install apps, push full-screen or spoken messages, control the screen remotely, and record and replay command sequences. Ready-to-run builds for Windows, macOS and Linux.',
             tech: ['JavaScript', 'Node.js', 'ADB'],
             links: [{ label: 'Releases', url: 'https://github.com/madxit/adbmime/releases' }],
         },
         argo_didup_booster: {
-            category: 'education',
+            type: 'app',
+            context: 'education',
             title: 'Argo DidUP Booster',
             description: 'Chrome extension for teachers who use the Argo DidUP electronic register: one-click sign-in with SPID or CIE, sign the current lesson or the whole day, jump to roll call, insert prepared topics and homework, and keep the session alive. Independent, unofficial project.',
             tech: ['JavaScript', 'Chrome extension'],
         },
         edt_to_cdc_gadmin_groups: {
-            category: 'education',
+            type: 'app',
+            context: 'education',
             title: 'EDT → Google Workspace class councils',
             description: 'Desktop app that keeps the class-council mailing lists of a school in sync with the EDT timetable export, through the Google Workspace Admin SDK and Groups Settings APIs. Idempotent, never deletes groups, ships as native installers for macOS and Windows.',
             tech: ['Kotlin', 'Compose Multiplatform', 'Google Workspace APIs'],
         },
+
+        // ---------- Tools ----------
+        whispery: {
+            type: 'tool',
+            context: 'tech',
+            title: 'Whispery',
+            description: 'Speech-to-text made easy: transcribe audio and video files with OpenAI Whisper and FFmpeg, from Google Colab or from a Docker container on any operating system.',
+            tech: ['Python', 'Whisper', 'Docker'],
+            homepage: 'https://hub.docker.com/r/danielemaddaluno/whispery',
+            links: [{ label: 'Open in Colab', url: 'https://colab.research.google.com/github/madxit/whispery/blob/main/whispery.ipynb' }],
+        },
+        'school-wp': {
+            type: 'tool',
+            context: 'education',
+            title: 'School WordPress Playground',
+            description: 'Docker setup that spins up many isolated WordPress sites for a class, each with its own database, plus phpMyAdmin and a dashboard showing the status of every instance. Made for teaching web development.',
+            tech: ['Python', 'Docker', 'WordPress'],
+        },
+        chocobuzzi: {
+            type: 'tool',
+            context: 'education',
+            title: 'Chocobuzzi',
+            description: 'Scripts that set up a school computer lab in one go: they install the course software on student and teacher PCs with Chocolatey, together with the programs that need their own installers, such as Packet Tracer, VirtualBox, MySQL Workbench and the Veyon classroom manager.',
+            tech: ['Batch', 'Chocolatey', 'Windows'],
+        },
+
+        // ---------- Libraries ----------
+        'Android-Update-Checker': {
+            type: 'library',
+            context: 'tech',
+            title: 'Android Update Checker',
+            description: 'Android library that checks in the background whether a newer version of your app has been published on the Google Play Store, by parsing the store page with Jsoup, so you can invite users to update.',
+            tech: ['Java', 'Android', 'Jsoup'],
+            links: [{ label: 'Maven Central', url: 'https://central.sonatype.com/artifact/com.github.danielemaddaluno.androidupdatechecker/library' }],
+        },
+
+        // ---------- Templates ----------
+        'latex-yml': {
+            type: 'template',
+            context: 'tech',
+            title: 'LaTeX YML',
+            description: 'Template that compiles a LaTeX presentation with GitHub Actions on every push and publishes the PDF as a release, so slides are always one link away.',
+            tech: ['LaTeX', 'GitHub Actions'],
+            links: [{ label: 'Sample PDF', url: 'https://github.com/danielemaddaluno/latex-yml/releases/latest/download/presentation.pdf' }],
+        },
+        jeldock: {
+            type: 'template',
+            context: 'tech',
+            title: 'Jeldock',
+            description: 'Step-by-step example to run Docker Compose apps on a Jelastic cloud environment, with Let\'s Encrypt SSL certificates on a custom domain and Portainer to manage the containers.',
+            tech: ['Docker', 'Jelastic', 'Portainer'],
+        },
+        pyjel: {
+            type: 'template',
+            context: 'tech',
+            title: 'Pyjel',
+            description: 'Starter for a Python web app (WSGI or ASGI, served by Apache) that deploys on Jelastic straight from Git, with a setup script and instructions to run it locally.',
+            tech: ['Python', 'ASGI', 'Jelastic'],
+        },
+        uvicorny: {
+            type: 'template',
+            context: 'tech',
+            title: 'Uvicorny',
+            description: 'Minimal Docker Compose base for a Uvicorn (Python ASGI) app, deployable on Jelastic in a few clicks.',
+            tech: ['Python', 'Uvicorn', 'Docker'],
+        },
+
+        // ---------- Courses ----------
+        'school-sistemi3': {
+            type: 'course',
+            context: 'education',
+            title: 'Systems and Networks, 3rd year',
+            description: 'Slides and lab material for the third-year Systems and Networks course of an Italian technical high school (in Italian). The slides are written in LaTeX and published automatically as a PDF with every update.',
+            tech: ['LaTeX'],
+            links: [
+                { label: 'Slides (PDF)', url: 'https://github.com/danielemaddaluno/school-sistemi3/releases/latest/download/presentation.pdf' },
+                { label: 'Code (ZIP)', url: 'https://github.com/danielemaddaluno/school-sistemi3/releases/latest/download/codes.zip' },
+            ],
+        },
+        'school-course-machinelearning': {
+            type: 'course',
+            context: 'education',
+            title: 'Machine Learning',
+            description: 'Slides and R code for an introductory Machine Learning course (in Italian), written in LaTeX and published automatically as a PDF.',
+            tech: ['R', 'LaTeX'],
+            links: [
+                { label: 'Slides (PDF)', url: 'https://github.com/danielemaddaluno/school-course-machinelearning/releases/latest/download/presentation.pdf' },
+                { label: 'Code (ZIP)', url: 'https://github.com/danielemaddaluno/school-course-machinelearning/releases/latest/download/codes.zip' },
+            ],
+        },
     },
 
     // Work that does not live in a public GitHub repository.
-    //   id, category, title, description, tech: [..], links: [{label, url}],
+    //   id, type, context, title, description, tech: [..], links: [{label, url}],
     //   date: 'YYYY-MM-DD' (optional), featured: true (optional).
     projects: [
         {
             id: 'jobgate',
-            category: 'education',
+            type: 'app',
+            context: 'education',
             title: 'JobGate',
             description: 'Placement portal where a school\'s graduates and companies meet: graduate and company profiles, job opportunities and a staff area with Google sign-in, in five languages. Running for two Italian technical schools.',
             tech: ['Java', 'Jakarta Faces', 'PrimeFaces'],
