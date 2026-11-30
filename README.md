@@ -2,21 +2,20 @@
 
 Personal portfolio of Daniele Maddaluno, live at **<https://madx.it>**.
 
-It collects my public work in a single list. A tag above each project shows its context:
+It collects my public work in a single list. Two labels above each project say what it is and
+what it relates to:
 
-- **Software**: developer tools, apps and platforms.
-- **Education**: projects built for schools, teachers and students.
-- **Trading**: tools and research for the financial markets.
-
-Filters above the list show one context at a time, and each filter has its own link
-(for example <https://madx.it/#education>).
+- **Type**: App, Tool, Library, Template or Course. Filters above the list show one type at a
+  time, and each filter has its own link (for example <https://madx.it/#courses>).
+- **Context**: **Tech**, **Education** (made for schools, teachers and students) or **Trading**.
 
 ## How it works
 
 - Plain **HTML, CSS and JavaScript**, hosted on **GitHub Pages**. There is no backend, no build
   step and no framework. Jekyll is turned off by `.nojekyll`.
-- The project list **updates automatically**. Each visitor's browser fetches the public
-  repositories of [github.com/madxit](https://github.com/madxit) from the GitHub API and caches
+- The project list **updates automatically**. Each visitor's browser fetches from the GitHub API
+  every public repository of [github.com/madxit](https://github.com/madxit), plus selected
+  repositories of [github.com/danielemaddaluno](https://github.com/danielemaddaluno), and caches
   them for one hour. If GitHub can't be reached, the site shows a saved list instead.
 - Titles, English descriptions and work that isn't on GitHub (for example websites) are set in
   [`assets/js/config.js`](assets/js/config.js).
@@ -37,8 +36,10 @@ You can also open `index.html` directly in the browser: everything works without
 
 | I want to… | Do this |
 |---|---|
-| Show a new repository | Make it public under `madxit`. It appears tagged *Software*. |
-| Tag it *Education* or *Trading* | Add the GitHub topic `education` or `trading` to the repository. |
+| Show a new repository | Make it public under `madxit`. It appears as an *App* in *Tech*. |
+| Show a repository from `danielemaddaluno` | Add `danielemaddaluno/<name>` to `github.repos` in `config.js`. |
+| Set its type | Add the GitHub topic `app`, `tool`, `library`, `template` or `course`, or set `type` in `config.js`. |
+| Set its context | Add the GitHub topic `education` or `trading`, or set `context` in `config.js`. |
 | Hide a repository | Add the GitHub topic `portfolio-hide`, or set `hidden: true` in `config.js`. |
 | Set an English title or description, tech tags or extra links | Add an entry under `repos` in `config.js`. |
 | Show work without a public repository | Add an entry under `projects` in `config.js`. |

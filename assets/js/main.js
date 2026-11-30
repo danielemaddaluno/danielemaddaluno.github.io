@@ -2,17 +2,19 @@
  * Renders the project list. Public repositories come live from the GitHub
  * REST API (cached in localStorage) and are merged with assets/js/config.js.
  *
- * [data-projects] receives the list (every project, tagged with its category);
- * [data-filters] receives one filter button per category that has projects.
- * The active filter is mirrored in the URL hash (#education) so it can be linked.
+ * [data-projects] receives the list. Each project shows a colored context tag
+ * (Tech, Education, Trading) and a type label (App, Tool, Library, ...).
+ * [data-filters] receives one filter button per type that has projects.
+ * The active filter is mirrored in the URL hash (#courses) so it can be linked.
  */
 (() => {
     'use strict';
 
     const P = window.PORTFOLIO;
 
-    const CACHE_KEY = 'madx:repos:v1';
+    const CACHE_KEY = 'madx:repos:v2';
     const ALL = 'all';
+    const MAX_PAGES = 3; // 100 repositories per page
 
     // A small subset of GitHub's linguist colors.
     const LANG_COLORS = {
@@ -21,12 +23,14 @@
         'C++': '#f34b7d',
         CSS: '#563d7c',
         Dart: '#00B4AB',
+        Docker: '#384d54',
         Go: '#00ADD8',
         HTML: '#e34c26',
         Java: '#b07219',
         JavaScript: '#f1e05a',
         'Jupyter Notebook': '#DA5B0B',
         Kotlin: '#A97BFF',
+        LaTeX: '#3D6117',
         MQL4: '#62A8D6',
         MQL5: '#4A76B8',
         PHP: '#4F5D95',
@@ -36,6 +40,16 @@
         Shell: '#89e051',
         Swift: '#F05138',
         TypeScript: '#3178c6',
+        Batch: '#C1F12E',
+    };
+
+    // Friendlier labels for well-known "website" links set on GitHub repositories.
+    const HOMEPAGE_LABELS = {
+        'hub.docker.com': 'Docker Hub',
+        'play.google.com': 'Google Play',
+        'chromewebstore.google.com': 'Chrome Web Store',
+        'pypi.org': 'PyPI',
+        'www.npmjs.com': 'npm',
     };
 
     const storage = {
@@ -55,12 +69,48 @@
         },
     };
 
-    // ---------- Data ----------
+    // ---------- Sources ----------
+
+    const accounts = () => P.github.accounts || [];
+    const extraRepos = () => (P.github.repos || []).map((full) => {
+        const [owner, name] = full.split('/');
+        return { owner, name };
+    });
+
+    // Owners to fetch, each with the repositories to keep (null = all of them).
+    function sources() {
+        const map = new Map();
+        accounts().forEach((owner) => map.set(owner.toLowerCase(), { owner, names: null }));
+        extraRepos().forEach(({ owner, name }) => {
+            const key = owner.toLowerCase();
+            if (!map.has(key)) map.set(key, { owner, names: new Set() });
+            const source = map.get(key);
+            if (source.names) source.names.add(name.toLowerCase());
+        });
+        return [...map.values()];
+    }
+
+    function sourceSignature() {
+        return JSON.stringify([accounts(), P.github.repos || []]);
+    }
+
+    async function fetchOwner(owner) {
+        const repos = [];
+        for (let page = 1; page <= MAX_PAGES; page++) {
+            const url = `https://api.github.com/users/${encodeURIComponent(owner)}/repos?per_page=100&sort=pushed&page=${page}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`GitHub API responded ${res.status} for ${owner}`);
+            const batch = await res.json();
+            repos.push(...batch);
+            if (batch.length < 100) break;
+        }
+        return repos;
+    }
 
     async function loadRepos() {
-        const user = P.github.user;
+        const signature = sourceSignature();
         const cached = storage.get(CACHE_KEY);
-        const usable = cached && cached.user === user && Array.isArray(cached.repos);
+        const usable = cached && cached.signature === signature && Array.isArray(cached.repos);
         const maxAge = (P.github.cacheMinutes || 60) * 60 * 1000;
 
         if (usable && Date.now() - cached.time < maxAge) {
@@ -68,22 +118,26 @@
         }
 
         try {
-            const url = `https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=100&sort=pushed`;
-            const res = await fetch(url);
-            if (!res.ok) throw new Error(`GitHub API responded ${res.status}`);
-            const repos = (await res.json()).map((r) => ({
-                name: r.name,
-                description: r.description,
-                url: r.html_url,
-                homepage: r.homepage,
-                language: r.language,
-                stars: r.stargazers_count,
-                topics: r.topics || [],
-                pushed: r.pushed_at,
-                fork: r.fork,
+            const lists = await Promise.all(sources().map(async ({ owner, names }) => {
+                const all = await fetchOwner(owner);
+                return names ? all.filter((r) => names.has(r.name.toLowerCase())) : all;
             }));
+            const seen = new Set();
+            const repos = lists.flat()
+                .filter((r) => !seen.has(r.name.toLowerCase()) && seen.add(r.name.toLowerCase()))
+                .map((r) => ({
+                    name: r.name,
+                    description: r.description,
+                    url: r.html_url,
+                    homepage: r.homepage,
+                    language: r.language,
+                    stars: r.stargazers_count,
+                    topics: r.topics || [],
+                    pushed: r.pushed_at,
+                    fork: r.fork,
+                }));
             const time = Date.now();
-            storage.set(CACHE_KEY, { user, time, repos });
+            storage.set(CACHE_KEY, { signature, time, repos });
             return { repos, source: 'live', time };
         } catch (err) {
             console.warn('[portfolio] GitHub API unavailable:', err.message);
@@ -94,10 +148,11 @@
 
     // Used when the API is unreachable and nothing is cached.
     function fallbackRepos() {
+        const owners = new Map(extraRepos().map(({ owner, name }) => [name.toLowerCase(), owner]));
         return Object.keys(P.repos || {}).map((name) => ({
             name,
             description: null,
-            url: `https://github.com/${P.github.user}/${name}`,
+            url: `https://github.com/${owners.get(name.toLowerCase()) || accounts()[0]}/${name}`,
             homepage: null,
             language: null,
             stars: 0,
@@ -107,30 +162,49 @@
         }));
     }
 
+    // ---------- Model ----------
+
     function prettify(name) {
         const words = name.replace(/[-_]+/g, ' ').trim();
         return words.charAt(0).toUpperCase() + words.slice(1);
     }
 
-    function knownCategory(id) {
-        return P.categories[id] ? id : P.defaultCategory;
+    const validType = (id) => (P.types[id] ? id : P.defaultType);
+    const validContext = (id) => (P.contexts[id] ? id : P.defaultContext);
+
+    function fromTopics(topics, key) {
+        const hit = topics.map((t) => P.topics[t]).find((rule) => rule && rule[key]);
+        return hit ? hit[key] : null;
     }
 
-    function categoryFor(repo, override) {
-        if (override.category) return knownCategory(override.category);
-        const fromTopic = repo.topics.map((t) => P.topics[t]).find(Boolean);
-        return knownCategory(fromTopic || P.defaultCategory);
+    function homepageLink(repo, override) {
+        if (override.homepage === false) return null;
+        const url = override.homepage || repo.homepage;
+        if (!url) return null;
+        let label = 'Website';
+        try {
+            label = HOMEPAGE_LABELS[new URL(url).hostname] || label;
+        } catch {
+            return null;
+        }
+        return { label, url };
+    }
+
+    function override(name) {
+        return (P.repos && P.repos[name]) || {};
     }
 
     function fromRepo(repo) {
-        const o = (P.repos && P.repos[repo.name]) || {};
+        const o = override(repo.name);
         const links = [{ label: 'Source', url: repo.url }];
-        if (repo.homepage) links.push({ label: 'Website', url: repo.homepage });
+        const home = homepageLink(repo, o);
+        if (home) links.push(home);
         return {
             id: repo.name,
             title: o.title || prettify(repo.name),
             description: o.description || repo.description || '',
-            category: categoryFor(repo, o),
+            type: validType(o.type || fromTopics(repo.topics, 'type')),
+            context: validContext(o.context || fromTopics(repo.topics, 'context')),
             tech: o.tech || (repo.language ? [repo.language] : []),
             stars: repo.stars || 0,
             date: repo.pushed,
@@ -146,7 +220,8 @@
             id: p.id,
             title: p.title,
             description: p.description || '',
-            category: knownCategory(p.category || P.defaultCategory),
+            type: validType(p.type),
+            context: validContext(p.context),
             tech: p.tech || [],
             stars: 0,
             date: p.date || null,
@@ -157,8 +232,7 @@
     }
 
     function isVisible(repo) {
-        const o = (P.repos && P.repos[repo.name]) || {};
-        return !repo.fork && !o.hidden && !repo.topics.includes(P.hideTopic);
+        return !repo.fork && !override(repo.name).hidden && !repo.topics.includes(P.hideTopic);
     }
 
     function byRelevance(a, b) {
@@ -199,17 +273,21 @@
     }
 
     function trackData(project, linkType) {
-        return { project: project.id, category: project.category, link: linkType };
+        return { project: project.id, category: project.type, link: linkType };
     }
 
-    function renderTag(categoryId) {
-        const cat = P.categories[categoryId];
-        return el('span', {
-            class: 'tag',
-            title: cat.description || null,
-            dataset: { category: categoryId },
-            text: cat.title,
-        });
+    function renderLabels(project) {
+        const context = P.contexts[project.context];
+        const type = P.types[project.type];
+        return el('span', { class: 'labels' }, [
+            el('span', {
+                class: 'tag',
+                title: context.description || null,
+                dataset: { context: project.context },
+                text: context.title,
+            }),
+            el('span', { class: 'kind', title: type.description || null, text: type.label }),
+        ]);
     }
 
     function renderProject(project) {
@@ -227,7 +305,7 @@
         ]);
 
         const head = el('div', { class: 'item-head' }, [
-            renderTag(project.category),
+            renderLabels(project),
             project.date ? el('time', { class: 'date', datetime: project.date, title: 'Last update', text: formatDate(project.date) }) : null,
         ]);
 
@@ -260,7 +338,7 @@
         });
         if (links.childElementCount) meta.append(links);
 
-        return el('article', { class: 'item', dataset: { category: project.category } }, [
+        return el('article', { class: 'item', dataset: { type: project.type } }, [
             head,
             title,
             project.description ? el('p', { class: 'desc', text: project.description }) : null,
@@ -269,40 +347,48 @@
     }
 
     function renderSync(result) {
-        const profile = el('a', {
-            href: `https://github.com/${P.github.user}`,
+        const owners = [...new Set(sources().map((s) => s.owner))];
+        const profiles = owners.map((owner) => el('a', {
+            href: `https://github.com/${owner}`,
             target: '_blank',
             rel: 'noopener',
-            text: `github.com/${P.github.user}`,
+            text: `github.com/${owner}`,
             dataset: { contact: 'github' },
+        }));
+        const joined = [];
+        profiles.forEach((link, i) => {
+            if (i > 0) joined.push(i === profiles.length - 1 ? ' and ' : ', ');
+            joined.push(link);
         });
+
         const note = el('p', { class: 'sync' });
         if (result.source === 'live' || result.source === 'cache') {
-            note.append('Synced automatically from ', profile, '.');
+            note.append('Synced automatically from ', ...joined, '.');
         } else if (result.source === 'stale') {
-            note.append(`GitHub is unreachable right now: showing the list saved on ${formatDate(new Date(result.time).toISOString())}. See `, profile, '.');
+            note.append(`GitHub is unreachable right now: showing the list saved on ${formatDate(new Date(result.time).toISOString())}. See `, ...joined, '.');
         } else {
-            note.append('GitHub is unreachable right now: showing a saved list. See ', profile, '.');
+            note.append('GitHub is unreachable right now: showing a saved list. See ', ...joined, '.');
         }
         return note;
     }
 
     // ---------- Filtering ----------
 
+    const slugOf = (typeId) => P.types[typeId].title.toLowerCase().replace(/\s+/g, '-');
+
     function filterFromHash(counts) {
-        const id = decodeURIComponent(location.hash.slice(1));
-        return counts[id] ? id : ALL;
+        const slug = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+        const id = Object.keys(P.types).find((t) => slugOf(t) === slug);
+        return id && counts[id] ? id : ALL;
     }
 
     function applyFilter(list, filters, active) {
         list.querySelectorAll('.item').forEach((item) => {
-            item.hidden = active !== ALL && item.dataset.category !== active;
+            item.hidden = active !== ALL && item.dataset.type !== active;
         });
-        if (filters) {
-            filters.querySelectorAll('button[data-filter]').forEach((button) => {
-                button.setAttribute('aria-pressed', String(button.dataset.filter === active));
-            });
-        }
+        filters.querySelectorAll('button[data-filter]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.filter === active));
+        });
     }
 
     function renderFilters(container, counts, total) {
@@ -318,16 +404,15 @@
         ]);
 
         const buttons = [button(ALL, 'All', total, 'Every project')];
-        Object.entries(P.categories).forEach(([id, cat]) => {
-            if (counts[id]) buttons.push(button(id, cat.title, counts[id], cat.description));
+        Object.entries(P.types).forEach(([id, type]) => {
+            if (counts[id]) buttons.push(button(id, type.title, counts[id], type.description));
         });
         container.replaceChildren(el('ul', {}, buttons.map((b) => el('li', {}, [b]))));
-        container.hidden = false;
     }
 
     function setup(list, filters, projects, result) {
         const counts = {};
-        projects.forEach((p) => { counts[p.category] = (counts[p.category] || 0) + 1; });
+        projects.forEach((p) => { counts[p.type] = (counts[p.type] || 0) + 1; });
 
         list.replaceChildren(
             ...(projects.length
@@ -344,7 +429,7 @@
             const button = event.target.closest('button[data-filter]');
             if (!button) return;
             const active = button.dataset.filter;
-            const url = active === ALL ? location.pathname + location.search : `#${active}`;
+            const url = active === ALL ? location.pathname + location.search : `#${slugOf(active)}`;
             try {
                 history.replaceState(null, '', url);
             } catch {
