@@ -1,10 +1,4 @@
-_site/
-.sass-cache/
-.jekyll-cache/
-.jekyll-metadata
-.bundle
 .DS_Store
-vendor/
-Gemfile.lock
-/_posts/.gitkeep
+.idea/
+.vscode/
 /.editorconfig
