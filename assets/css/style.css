@@ -19,10 +19,10 @@
     --surface: #fafafa;
     --shadow: 0 2px 6px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .08);
 
-    /* Project context tags (keys match categories in config.js) */
-    --cat-software: #4b0082;
-    --cat-education: #0f766e;
-    --cat-trading: #b45309;
+    /* Project context tags (keys match contexts in config.js) */
+    --ctx-tech: #4b0082;
+    --ctx-education: #0f766e;
+    --ctx-trading: #b45309;
 
     --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
     --font-mono: Consolas, "Liberation Mono", Menlo, Courier, monospace;
@@ -43,9 +43,9 @@
         --surface: #141416;
         --shadow: 0 2px 6px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .5);
 
-        --cat-software: #b98cff;
-        --cat-education: #4fd1c5;
-        --cat-trading: #f6ad55;
+        --ctx-tech: #b98cff;
+        --ctx-education: #4fd1c5;
+        --ctx-trading: #f6ad55;
 
         color-scheme: dark;
     }
@@ -358,8 +358,15 @@ img {
     display: none;
 }
 
-/* Context tag shown above each project title */
-.tag {
+/* Labels above each project title: colored context tag + neutral type */
+.labels {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tag,
+.kind {
     --tag: var(--muted);
 
     display: inline-block;
@@ -375,9 +382,16 @@ img {
     color: var(--tag);
 }
 
-.tag[data-category="software"] { --tag: var(--cat-software); }
-.tag[data-category="education"] { --tag: var(--cat-education); }
-.tag[data-category="trading"] { --tag: var(--cat-trading); }
+.tag[data-context="tech"] { --tag: var(--ctx-tech); }
+.tag[data-context="education"] { --tag: var(--ctx-education); }
+.tag[data-context="trading"] { --tag: var(--ctx-trading); }
+
+.kind {
+    padding: 1px 9px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--muted);
+}
 
 /* Rule between visible items only, so filtering never leaves a leading rule */
 .item:not([hidden]) ~ .item {
