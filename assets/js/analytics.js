@@ -1,9 +1,18 @@
 /*
- * Google Analytics 4, loaded only after the visitor accepts the cookie banner
- * and only on the production hosts (local previews never send data).
+ * Cookie consent and Google Analytics 4, following the GDPR and the Italian Garante's
+ * cookie guidelines (10 June 2021):
  *
- * Exposes window.madxTrack(eventName, params) for custom events.
- * Any element with [data-consent-open] reopens the banner.
+ * - Nothing non-essential runs before consent: gtag.js is not even downloaded until the
+ *   visitor clicks Accept ("basic" consent mode). Scrolling or browsing is never consent.
+ * - The banner is a small card in the bottom-right corner: no overlay, no cookie wall,
+ *   the page stays fully usable. Accept and Decline look the same; the X equals Decline.
+ * - Every choice, X included, is remembered for about six months and then asked again.
+ *   Bump the version in CONSENT_KEY to ask everyone again (e.g. when tracking changes).
+ * - Any [data-consent-open] element (footer "Cookie settings") reopens the banner, showing
+ *   the current choice, so consent can be withdrawn as easily as it was given.
+ * - GA loads only on the production hosts; elsewhere events are logged to the console.
+ *
+ * Exposes window.madxTrack(eventName, params) and window.madxConsent (used by the tests).
  */
 (() => {
     'use strict';
@@ -74,10 +83,15 @@
         else console.info(`[analytics] ${name} (not sent outside madx.it)`, params || {});
     };
 
+    // ---------- Stored choice ----------
+
     function readChoice() {
         try {
             const saved = JSON.parse(localStorage.getItem(CONSENT_KEY));
-            if (saved && Date.now() - saved.time < CONSENT_MAX_AGE) return saved.value;
+            if (saved && (saved.value === 'granted' || saved.value === 'denied')
+                && Date.now() - saved.time < CONSENT_MAX_AGE) {
+                return saved;
+            }
         } catch {
             // Unreadable storage: treat as "not asked yet".
         }
@@ -95,16 +109,24 @@
     // ---------- Banner ----------
 
     let banner = null;
+    let opener = null;
 
     function buildBanner() {
         const root = document.createElement('div');
         root.className = 'consent';
         root.setAttribute('role', 'region');
-        root.setAttribute('aria-label', 'Cookie consent');
+        root.setAttribute('aria-label', 'Cookie preferences');
+        root.tabIndex = -1;
         root.hidden = true;
         root.innerHTML = `
-            <p>With your consent this site uses Google Analytics cookies to count visits and see which pages are read.
-            No ads, no profiling. <a href="privacy.html">Privacy</a></p>
+            <button type="button" class="consent-close" data-choice="denied"
+                aria-label="Close and decline analytics cookies" title="Close (same as Decline)">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+            </button>
+            <p><strong>Cookies.</strong> This site only uses the technical storage it needs to work.
+                With your consent it also uses Google Analytics cookies to count visits and clicks.
+                <a href="privacy.html">Privacy and cookies</a></p>
+            <p class="consent-status" hidden></p>
             <div class="consent-actions">
                 <button type="button" data-choice="denied">Decline</button>
                 <button type="button" data-choice="granted">Accept</button>
@@ -117,23 +139,39 @@
             root.hidden = true;
             if (value === 'granted') start();
             else stop();
+            if (opener && document.contains(opener)) opener.focus();
+            opener = null;
         });
-        document.body.append(root);
+        // First in the page, so keyboard and screen reader users meet it first.
+        document.body.prepend(root);
         return root;
     }
 
-    function showBanner() {
+    function showBanner(fromButton) {
         banner = banner || buildBanner();
+        const status = banner.querySelector('.consent-status');
+        const choice = readChoice();
+        status.hidden = !choice;
+        if (choice) {
+            const date = new Date(choice.time).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            status.textContent = `Your current choice: ${choice.value === 'granted' ? 'accepted' : 'declined'} on ${date}.`;
+        }
         banner.hidden = false;
+        if (fromButton) {
+            opener = fromButton;
+            banner.focus();
+        }
     }
 
+    window.madxConsent = Object.freeze({ key: CONSENT_KEY, maxAgeDays: 180, open: () => showBanner(null) });
+
     const choice = readChoice();
-    if (choice === 'granted') start();
+    if (choice && choice.value === 'granted') start();
 
     document.addEventListener('DOMContentLoaded', () => {
-        if (choice === null) showBanner();
+        if (!choice) showBanner(null);
         document.querySelectorAll('[data-consent-open]').forEach((button) => {
-            button.addEventListener('click', showBanner);
+            button.addEventListener('click', () => showBanner(button));
         });
     });
 })();

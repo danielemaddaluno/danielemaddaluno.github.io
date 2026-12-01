@@ -2,6 +2,10 @@
 
 Personal portfolio of Daniele Maddaluno, live at **<https://madx.it>**.
 
+> **Plain HTML, CSS and JavaScript only.** No backend, no build step, no package manager, no
+> framework, no Jekyll. The site runs as-is on GitHub Pages, from a local server, or by simply
+> opening `index.html` in a browser. Keep it that way: tests included.
+
 It collects my public work in a single list. Two labels above each project say what it is and
 what it relates to:
 
@@ -11,17 +15,19 @@ what it relates to:
 
 ## How it works
 
-- Plain **HTML, CSS and JavaScript**, hosted on **GitHub Pages**. There is no backend, no build
-  step and no framework. Jekyll is turned off by `.nojekyll`.
+- Hosted on **GitHub Pages** from the `main` branch. `.nojekyll` turns Jekyll off, so files are
+  served exactly as they are.
 - The project list **updates automatically**. Each visitor's browser fetches from the GitHub API
   every public repository of [github.com/madxit](https://github.com/madxit), plus selected
   repositories of [github.com/danielemaddaluno](https://github.com/danielemaddaluno), and caches
   them for one hour. If GitHub can't be reached, the site shows a saved list instead.
-- Titles, English descriptions and work that isn't on GitHub (for example websites) are set in
-  [`assets/js/config.js`](assets/js/config.js).
+- Titles, English descriptions, types, contexts and work that isn't on GitHub (for example
+  websites) are set in [`assets/js/config.js`](assets/js/config.js).
 - Light and dark themes follow the visitor's system setting.
-- **Google Analytics 4** loads only after the visitor accepts the cookie banner, and only on
-  `madx.it`, so local previews never send data. See [`privacy.html`](privacy.html).
+- **GDPR-friendly by design.** Google Analytics 4 loads only after the visitor clicks *Accept*
+  in a small banner in the bottom-right corner (*Decline* and the × are just as easy), and only on
+  `madx.it`, so local previews never send data. "Cookie settings" in the footer changes the choice
+  at any time. [`privacy.html`](privacy.html) is the full privacy and cookie notice.
 
 ## Run locally
 
@@ -32,18 +38,46 @@ what it relates to:
 
 You can also open `index.html` directly in the browser: everything works without a server.
 
+## Tests
+
+The tests are plain HTML and JavaScript too: a page that runs in any browser.
+
+| How | What runs |
+|---|---|
+| `./run.sh`, then open <http://localhost:3000/tests/> | Everything |
+| Open `tests/index.html` from disk | Everything except the page and integration checks, which need HTTP (shown as skipped) |
+| `tests/run.sh` | Everything, headless in Chrome; prints the result and exits with 1 on failure |
+
+They never call the GitHub API, and they check:
+
+- **Config**: every project has a valid type and context, an English description and https
+  links; field-name typos are caught; no email address other than `support@madx.it`.
+- **Logic and rendering**: topics, defaults, hidden repos, sorting, filter links, the offline
+  fallback, and that text coming from GitHub can't inject HTML.
+- **Pages**: relative links only, `defer` scripts and no CDNs (so `file://` keeps working), the
+  same footer on every page, and the sitemap, `robots.txt`, `CNAME` and `.nojekyll`.
+- **Integration**: the real home page with fake data, including filters and analytics events
+  (never sent outside `madx.it`).
+- **Privacy**: the banner stays small in the bottom-right corner, the × counts as *Decline*,
+  *Accept* and *Decline* look the same, the choice is remembered, "Cookie settings" withdraws it,
+  and the privacy notice lists every cookie and storage key the code uses.
+
+Run them before every release.
+
 ## Add or change a project
 
 | I want to… | Do this |
 |---|---|
 | Show a new repository | Make it public under `madxit`. It appears as an *App* in *Tech*. |
-| Show a repository from `danielemaddaluno` | Add `danielemaddaluno/<name>` to `github.repos` in `config.js`. |
+| Show a repository from `danielemaddaluno` | Add `danielemaddaluno/<name>` to `github.repos` in `config.js`, with an entry under `repos`. |
 | Set its type | Add the GitHub topic `app`, `tool`, `library`, `template` or `course`, or set `type` in `config.js`. |
 | Set its context | Add the GitHub topic `education` or `trading`, or set `context` in `config.js`. |
 | Hide a repository | Add the GitHub topic `portfolio-hide`, or set `hidden: true` in `config.js`. |
 | Set an English title or description, tech tags or extra links | Add an entry under `repos` in `config.js`. |
 | Show work without a public repository | Add an entry under `projects` in `config.js`. |
 | Pin a project at the top | Set `featured: true` on its entry in `config.js`. |
+
+Then run the tests.
 
 ## Project structure
 
@@ -55,15 +89,18 @@ assets/css/style.css      Styles (light and dark theme)
 assets/js/config.js       Portfolio content and settings
 assets/js/main.js         Loads repositories from GitHub, renders the list and filters
 assets/js/analytics.js    Cookie banner and Google Analytics
-assets/images/            Avatar and icons
+assets/images/            Avatar (avatar.tiff is the source) and icons
+tests/                    Browser tests (index.html, harness.js, tests.js) and run.sh
 sitemap.xml, robots.txt   For search engines
-CNAME                     Custom domain (madx.it)
+CNAME, .nojekyll          Custom domain (madx.it) and "no Jekyll" switch for GitHub Pages
+CLAUDE.md                 Conventions, decisions and current status, for AI assistants and humans
 ```
 
 ## Deploy
 
-Development happens on `develop`; releases are merged into `main`, which GitHub Pages publishes
-from the repository root. Pushing to `main` updates the live site within a minute or two.
+Development happens on `develop`; releases are merged into `main` (git flow, tags named
+`Release-x.y.z`), which GitHub Pages publishes from the repository root. Pushing to `main`
+updates the live site within a minute or two.
 
 ## Contact
 
