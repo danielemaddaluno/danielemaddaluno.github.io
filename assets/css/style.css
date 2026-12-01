@@ -507,6 +507,36 @@ img {
     margin: 0 0 2rem;
 }
 
+.table-wrap {
+    margin: 0 0 2rem;
+    overflow-x: auto;
+}
+
+.prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.35rem;
+    line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+    padding: 8px 10px 8px 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+    font-weight: 300;
+}
+
+.prose th {
+    font-weight: 500;
+    color: var(--heading);
+}
+
+.prose td code {
+    white-space: nowrap;
+}
+
 /* ---------- 404 ---------- */
 
 .lost {
@@ -554,43 +584,91 @@ img {
     border-color: var(--faint);
 }
 
-/* ---------- Consent banner ---------- */
+/* ---------- Consent banner: small card, bottom right, no overlay ---------- */
 
 .consent {
     position: fixed;
-    right: 16px;
-    bottom: 16px;
-    left: 16px;
+    right: 20px;
+    bottom: 20px;
     z-index: 100;
-    max-width: 560px;
-    margin: 0 auto;
-    padding: 16px 20px;
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    padding: 14px 16px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--bg);
     box-shadow: var(--shadow);
-    font-size: 1.4rem;
+    font-size: 1.3rem;
+    line-height: 1.55;
+    animation: consent-in .25s ease-out both;
 }
 
 .consent[hidden] {
     display: none;
 }
 
+.consent:focus {
+    outline: none;
+}
+
+.consent:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
 .consent p {
-    margin: 0 0 12px;
-    line-height: 1.6;
+    margin: 0 0 10px;
+    padding-right: 18px; /* room for the close button */
+    font-size: inherit;
+    line-height: inherit;
     letter-spacing: 0;
+}
+
+.consent strong {
+    color: var(--heading);
+}
+
+.consent .consent-status {
+    font-size: 1.2rem;
+    color: var(--muted);
+}
+
+.consent-close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.consent-close:hover {
+    background: var(--surface);
+    color: var(--heading);
+}
+
+.consent-close svg {
+    width: 14px;
+    height: 14px;
 }
 
 .consent-actions {
     display: flex;
-    justify-content: flex-end;
-    gap: 10px;
+    gap: 8px;
 }
 
-.consent button {
-    min-width: 96px;
-    padding: 8px 18px;
+/* Decline and Accept look exactly the same: no nudging towards Accept. */
+.consent-actions button {
+    flex: 1;
+    padding: 6px 12px;
     border: 1px solid var(--accent);
     border-radius: 4px;
     background: transparent;
@@ -600,9 +678,21 @@ img {
     transition: background-color .2s, color .2s;
 }
 
-.consent button:hover {
+.consent-actions button:hover {
     background: var(--accent);
     color: var(--bg);
+}
+
+@keyframes consent-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 /* ---------- Motion ---------- */
@@ -624,7 +714,8 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .animated {
+    .animated,
+    .consent {
         animation: none;
     }
 
@@ -677,7 +768,11 @@ img {
         width: 100%;
     }
 
-    .consent-actions button {
-        flex: 1;
+    .consent {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
     }
 }

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Tests · madx.it</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .tests { max-width: 900px; margin: 0 auto; padding: 32px 20px; font-size: 1.5rem; }
+        .tests h1 { margin: 0 0 8px; }
+        .tests h2 { margin: 28px 0 6px; font-size: 1.7rem; }
+        .tests ul { margin: 0; padding: 0; list-style: none; }
+        .tests li { padding: 3px 0; font-family: var(--font-mono); font-size: 1.3rem; }
+        .tests .pass { color: #15803d; }
+        .tests .fail { color: #b91c1c; font-weight: 600; }
+        .tests .skip { color: var(--muted); }
+        .tests #summary { font-size: 1.8rem; font-weight: 600; }
+        #report { display: none; }
+        /* Elements the tests render into; iframes need a real size to lay out the site. */
+        #fixture { position: absolute; left: -10000px; top: 0; width: 1000px; }
+        #fixture iframe { width: 1000px; height: 800px; border: 0; }
+    </style>
+    <script src="../assets/js/config.js" defer></script>
+    <script src="../assets/js/main.js" defer></script>
+    <script src="harness.js" defer></script>
+    <script src="tests.js" defer></script>
+</head>
+<body>
+    <main class="tests">
+        <h1>madx.it tests</h1>
+        <p>Plain HTML and JavaScript, no tools needed. Opened from disk the HTTP suites are skipped:
+            run <code>./run.sh</code> and open <code>http://localhost:3000/tests/</code> to run everything,
+            or <code>tests/run.sh</code> for a headless run.</p>
+        <p id="summary">Running…</p>
+        <div id="results"></div>
+        <pre id="report"></pre>
+    </main>
+    <div id="fixture" aria-hidden="true"></div>
+</body>
+</html>
