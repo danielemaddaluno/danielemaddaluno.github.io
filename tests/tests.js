@@ -379,6 +379,8 @@
             const footer = (await fetchPage(page)).querySelector('footer.footer');
             assert(footer, `${page}: missing footer`);
             assert(footer.querySelector('[data-consent-open]'), `${page}: footer needs the Cookie settings button`);
+            const version = footer.querySelector('[data-version]');
+            assert(version && /^v\d+\.\d+\.\d+$/.test(version.textContent), `${page}: footer needs the version as vX.Y.Z`);
             footers.push(footer.innerHTML.replace(/\s+/g, ' ').trim());
         }
         footers.forEach((f, i) => equal(f, footers[0], `${PAGES[i]} footer differs from index.html`));
