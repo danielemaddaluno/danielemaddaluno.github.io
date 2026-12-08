@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Privacy · Daniele Maddaluno</title>
-    <meta name="description" content="How madx.it handles visitor data, cookies and analytics.">
+    <title>Privacy and cookies · Daniele Maddaluno</title>
+    <meta name="description" content="How madx.it handles visitor data, cookies and analytics, under the GDPR.">
     <meta name="author" content="Daniele Maddaluno">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -25,46 +25,154 @@
 
     <div class="wrapper">
         <main class="page">
-            <h1>Privacy</h1>
-            <p class="lead">Short version: no accounts, no ads, no profiling. Analytics only if you say yes.</p>
+            <h1>Privacy and cookies</h1>
+            <p class="lead">Short version: no accounts, no ads, no profiling, no data sold.
+                Analytics cookies only if you say yes, and you can change your mind at any time.</p>
 
             <div class="prose">
-                <h2>Who runs this site</h2>
-                <p>This site is run by Daniele Maddaluno. For any privacy question or request, write to
+                <p>This notice explains how this website processes personal data, as required by
+                    Articles 13 and 14 of the EU General Data Protection Regulation (GDPR) and by the
+                    Italian rules on cookies.</p>
+
+                <h2>Who is responsible</h2>
+                <p>The data controller is Daniele Maddaluno, who runs this personal portfolio. For any
+                    question about your data, or to exercise your rights, write to
                     <a href="mailto:support@madx.it">support@madx.it</a>.</p>
 
-                <h2>Hosting</h2>
-                <p>The site is a set of static pages hosted on GitHub Pages. GitHub may log technical data such as your IP
-                    address to deliver and protect the service; see the
-                    <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>.</p>
+                <h2>What is processed, why, and for how long</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>When</th><th>Data</th><th>Purpose and legal basis</th><th>Kept for</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>You visit any page</td>
+                                <td>IP address and technical data of the request (browser, date and time, page),
+                                    logged by GitHub Pages, which hosts the site</td>
+                                <td>Delivering the site and keeping it secure. Legitimate interest
+                                    (Art. 6(1)(f) GDPR)</td>
+                                <td>As set by GitHub</td>
+                            </tr>
+                            <tr>
+                                <td>The home page loads the project list</td>
+                                <td>Your browser asks <code>api.github.com</code> for the list of public
+                                    repositories, so GitHub receives your IP address and the request</td>
+                                <td>Showing an up-to-date list of projects. Legitimate interest
+                                    (Art. 6(1)(f) GDPR)</td>
+                                <td>As set by GitHub</td>
+                            </tr>
+                            <tr>
+                                <td>Only if you click <strong>Accept</strong></td>
+                                <td>Random identifiers stored in cookies; pages viewed; clicks on projects,
+                                    filters and contact links; approximate location (country and city,
+                                    derived from the IP address, which Google Analytics 4 does not store);
+                                    device, browser and referring site</td>
+                                <td>Statistics on which pages and projects interest visitors. Consent
+                                    (Art. 6(1)(a) GDPR and Art. 122 of the Italian Privacy Code)</td>
+                                <td>14 months in Google Analytics; cookies 13 months</td>
+                            </tr>
+                            <tr>
+                                <td>You write to <a href="mailto:support@madx.it">support@madx.it</a></td>
+                                <td>Your email address and what you write</td>
+                                <td>Answering you. Steps you request (Art. 6(1)(b) GDPR) or legitimate
+                                    interest (Art. 6(1)(f) GDPR)</td>
+                                <td>As long as needed to handle your request</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>You don't have to provide any data: the whole site works the same whether you accept
+                    analytics cookies or not. There is no automated decision-making or profiling, no
+                    advertising, and data is never sold.</p>
 
-                <h2>Project lists</h2>
-                <p>The home page loads the list of public repositories directly from the GitHub API
-                    (<code>api.github.com</code>) in your browser, so GitHub receives your request. The answer is cached
-                    in your browser's local storage for one hour and never sent anywhere else.</p>
+                <h2>Cookies and local storage</h2>
+                <p>Technical storage is needed for the site to work and does not require consent.
+                    Analytics cookies are set only after you click <strong>Accept</strong>. Closing the
+                    banner with the &times; is the same as <strong>Decline</strong>. Scrolling or browsing
+                    never counts as consent.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Name</th><th>Kind</th><th>Purpose</th><th>Duration</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>madx:consent:v1</code><br>local storage, madx.it</td>
+                                <td>Technical</td>
+                                <td>Remembers your cookie choice, so the banner does not come back on every page</td>
+                                <td>6 months, then you are asked again</td>
+                            </tr>
+                            <tr>
+                                <td><code>madx:repos:v2</code><br>local storage, madx.it</td>
+                                <td>Technical</td>
+                                <td>Saves the public project list so GitHub is not asked on every visit.
+                                    Contains no personal data</td>
+                                <td>Refreshed every hour; removed when you clear this site's data</td>
+                            </tr>
+                            <tr>
+                                <td><code>_ga</code><br>cookie, Google Analytics</td>
+                                <td>Analytics, only with consent</td>
+                                <td>Tells visits apart with a random identifier</td>
+                                <td>13 months</td>
+                            </tr>
+                            <tr>
+                                <td><code>_ga_R543R4KZJH</code><br>cookie, Google Analytics</td>
+                                <td>Analytics, only with consent</td>
+                                <td>Keeps the state of the current visit</td>
+                                <td>13 months</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>There are no other cookies: no advertising or profiling cookies, no social media
+                    plugins, no third-party fonts or scripts.</p>
 
-                <h2>Analytics cookies</h2>
-                <p>Only if you click <strong>Accept</strong> in the cookie banner, the site loads Google Analytics 4
-                    (Google Ireland Ltd.) to count visits, see which pages are read and which project and contact
-                    links are clicked (only the name of the link, never what you write). It sets the cookies
-                    <code>_ga</code> and <code>_ga_*</code>, which expire after about 13 months. Google signals and
-                    advertising features are turned off. If you click <strong>Decline</strong>, or do nothing, Google
-                    Analytics is not loaded and no cookie is set.</p>
-                <p>Your choice is stored in your browser's local storage and asked again after about six months.
-                    You can change it at any time with <button type="button" class="linklike" data-consent-open>Cookie settings</button>,
-                    also available at the bottom of every page.</p>
+                <h2>Who receives the data</h2>
+                <ul>
+                    <li><strong>GitHub, Inc.</strong> (United States) hosts the site and provides the project
+                        list. GitHub participates in the EU–U.S. Data Privacy Framework and otherwise relies on
+                        the European Commission's Standard Contractual Clauses. See the
+                        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>.</li>
+                    <li><strong>Google Ireland Ltd.</strong> and <strong>Google LLC</strong> (United States)
+                        provide Google Analytics, only if you accept, as a data processor. Google LLC participates
+                        in the EU–U.S. Data Privacy Framework. Google signals and advertising features are turned
+                        off. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses data from sites that use its services</a>.</li>
+                    <li>The provider that hosts the <code>support@madx.it</code> mailbox, only for the messages
+                        you send.</li>
+                </ul>
+
+                <h2>Your choices</h2>
+                <ul>
+                    <li>Change your cookie choice at any time with
+                        <button type="button" class="linklike" data-consent-open>Cookie settings</button>,
+                        also at the bottom of every page. If you decline after accepting, the analytics
+                        cookies are deleted from this site.</li>
+                    <li>Delete cookies and local storage from your browser settings.</li>
+                    <li>Block Google Analytics on every site with Google's
+                        <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">opt-out browser add-on</a>.</li>
+                </ul>
 
                 <h2>Your rights</h2>
-                <p>Under the GDPR you can ask for access to, correction or erasure of your data, object to its processing,
-                    and lodge a complaint with your data protection authority (in Italy, the
-                    <a href="https://www.garanteprivacy.it/" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>).</p>
+                <p>Under Articles 15 to 22 of the GDPR you can ask for access to your data, its correction or
+                    erasure, the restriction of its processing and its portability, and you can object to
+                    processing based on legitimate interest. You can withdraw your consent at any time; this
+                    does not affect the processing carried out before. Write to
+                    <a href="mailto:support@madx.it">support@madx.it</a>. Analytics data is pseudonymous: it
+                    can only be linked to you through the identifier stored in your browser.</p>
+                <p>You also have the right to lodge a complaint with a data protection authority: in Italy,
+                    the <a href="https://www.garanteprivacy.it/" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
 
-                <p><em>Last updated: November 2026.</em></p>
+                <h2>Changes to this notice</h2>
+                <p>This notice changes when the site does. If a change affects what you consented to, the
+                    cookie banner asks you again.</p>
+
+                <p><em>Last updated: 1 December 2026.</em></p>
             </div>
         </main>
 
         <footer class="footer">
-            <p>Daniele Maddaluno © <span data-year>2026</span></p>
+            <p>Daniele Maddaluno © <span data-year>2026</span> · <span data-version>v2.0.2</span></p>
             <p>
                 <a href="mailto:support@madx.it">support@madx.it</a> ·
                 <a href="privacy.html">Privacy</a> ·
