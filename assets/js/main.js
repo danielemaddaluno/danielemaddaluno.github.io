@@ -376,8 +376,8 @@
 
     const slugOf = (typeId) => P.types[typeId].title.toLowerCase().replace(/\s+/g, '-');
 
-    function filterFromHash(counts) {
-        const slug = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    function filterFromHash(counts, hash = location.hash) {
+        const slug = decodeURIComponent(hash.replace(/^#/, '')).toLowerCase();
         const id = Object.keys(P.types).find((t) => slugOf(t) === slug);
         return id && counts[id] ? id : ALL;
     }
@@ -477,4 +477,23 @@
             setup(list, document.querySelector('[data-filters]'), buildProjects(result.repos), result);
         });
     }
+
+    // Internals exposed for the browser tests in tests/ (the page itself does not use this).
+    window.PortfolioCore = Object.freeze({
+        CACHE_KEY,
+        sources,
+        sourceSignature,
+        fallbackRepos,
+        fromRepo,
+        fromManual,
+        isVisible,
+        byRelevance,
+        buildProjects,
+        homepageLink,
+        slugOf,
+        filterFromHash,
+        renderProject,
+        renderFilters,
+        applyFilter,
+    });
 })();

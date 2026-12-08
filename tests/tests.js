@@ -1,0 +1,569 @@
+/*
+ * Browser tests for madx.it. Open tests/index.html (file:// runs everything except the
+ * HTTP suites) or, better, run ./run.sh and open http://localhost:3000/tests/.
+ * Headless: tests/run.sh
+ *
+ * No network: the GitHub API is never called. Integration tests seed the same
+ * localStorage cache the site uses, so the page renders known fake data.
+ */
+(() => {
+    'use strict';
+
+    const { test, assert, equal, waitFor } = window.T;
+    const P = window.PORTFOLIO;
+    const Core = window.PortfolioCore;
+
+    const ALLOWED_EMAILS = ['support@madx.it'];
+    const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+    // Common Italian words that never appear in English text: a cheap "is this English?" check.
+    const ITALIAN_RE = /\b(della|delle|degli|dello|nella|nelle|sono|questo|questa|anche|perché|però|corso di|con il|per il)\b/i;
+    const REPO_KEYS = ['type', 'context', 'title', 'description', 'tech', 'links', 'homepage', 'featured', 'hidden'];
+    const PROJECT_KEYS = ['id', 'type', 'context', 'title', 'description', 'tech', 'links', 'date', 'featured'];
+
+    const fakeRepo = (fields) => ({
+        name: 'zz-test',
+        description: 'A test repository.',
+        url: 'https://github.com/madxit/zz-test',
+        homepage: null,
+        language: 'Kotlin',
+        stars: 0,
+        topics: [],
+        pushed: '2026-01-01T00:00:00Z',
+        fork: false,
+        ...fields,
+    });
+
+    function checkLinks(where, links) {
+        assert(Array.isArray(links), `${where}: links must be an array`);
+        links.forEach((link, i) => {
+            assert(link && typeof link.label === 'string' && link.label.trim(), `${where}: link ${i} needs a label`);
+            assert(/^https:\/\//.test(link.url || ''), `${where}: link "${link.label}" must be an https:// URL`);
+        });
+    }
+
+    function checkEntry(where, entry, allowedKeys, required) {
+        Object.keys(entry).forEach((key) => {
+            assert(allowedKeys.includes(key), `${where}: unknown field "${key}" (typo?)`);
+        });
+        required.forEach((key) => assert(entry[key], `${where}: "${key}" is required`));
+        if (entry.type !== undefined) assert(P.types[entry.type], `${where}: unknown type "${entry.type}"`);
+        if (entry.context !== undefined) assert(P.contexts[entry.context], `${where}: unknown context "${entry.context}"`);
+        if (entry.tech !== undefined) assert(Array.isArray(entry.tech), `${where}: tech must be an array`);
+        if (entry.links !== undefined) checkLinks(where, entry.links);
+        if (entry.description !== undefined) {
+            assert(entry.description.length >= 40, `${where}: description is too short`);
+            assert(!ITALIAN_RE.test(entry.description), `${where}: description looks Italian (site content is English)`);
+        }
+    }
+
+    // ---------------------------------------------------------------- Config
+
+    test('Config', 'config.js and main.js are loaded', () => {
+        assert(P, 'window.PORTFOLIO is missing');
+        assert(Core, 'window.PortfolioCore is missing');
+    });
+
+    test('Config', 'types are complete and have unique, URL-safe filter links', () => {
+        const ids = Object.keys(P.types);
+        assert(ids.length > 0, 'no types');
+        ids.forEach((id) => {
+            const t = P.types[id];
+            assert(t.title && t.label && t.description, `type "${id}" needs title, label and description`);
+            assert(/^[a-z0-9-]+$/.test(Core.slugOf(id)), `type "${id}" gives a bad link: #${Core.slugOf(id)}`);
+        });
+        const slugs = ids.map(Core.slugOf);
+        equal(new Set(slugs).size, slugs.length, 'filter links must be unique');
+        assert(P.types[P.defaultType], `defaultType "${P.defaultType}" is not a type`);
+    });
+
+    test('Config', 'contexts are complete', () => {
+        Object.entries(P.contexts).forEach(([id, c]) => {
+            assert(c.title && c.description, `context "${id}" needs title and description`);
+        });
+        assert(P.contexts[P.defaultContext], `defaultContext "${P.defaultContext}" is not a context`);
+    });
+
+    test('Config', 'topic rules point to existing types and contexts', () => {
+        Object.entries(P.topics).forEach(([topic, rule]) => {
+            assert(rule.type || rule.context, `topic "${topic}" sets nothing`);
+            if (rule.type) assert(P.types[rule.type], `topic "${topic}": unknown type "${rule.type}"`);
+            if (rule.context) assert(P.contexts[rule.context], `topic "${topic}": unknown context "${rule.context}"`);
+        });
+        assert(P.hideTopic, 'hideTopic is missing');
+    });
+
+    test('Config', 'GitHub sources are well formed', () => {
+        assert(Array.isArray(P.github.accounts) && P.github.accounts.length, 'github.accounts is empty');
+        const names = (P.github.repos || []).map((full) => {
+            assert(/^[\w.-]+\/[\w.-]+$/.test(full), `"${full}" must be "owner/name"`);
+            return full.split('/')[1].toLowerCase();
+        });
+        equal(new Set(names).size, names.length, 'repository names in github.repos must be unique');
+        assert(P.github.cacheMinutes > 0, 'cacheMinutes must be positive');
+    });
+
+    test('Config', 'every selected repo from other accounts has an English entry in repos', () => {
+        (P.github.repos || []).forEach((full) => {
+            const name = full.split('/')[1];
+            const entry = P.repos[name];
+            assert(entry, `"${full}" is listed in github.repos but has no entry in repos (needs an English description)`);
+            assert(entry.description, `repos["${name}"] needs a description`);
+        });
+    });
+
+    test('Config', 'repo overrides use known fields, valid values and https links', () => {
+        const seen = new Set();
+        Object.entries(P.repos).forEach(([name, entry]) => {
+            assert(!seen.has(name.toLowerCase()), `repos["${name}"] is duplicated (names are case-insensitive)`);
+            seen.add(name.toLowerCase());
+            checkEntry(`repos["${name}"]`, entry, REPO_KEYS, []);
+            if (entry.homepage !== undefined) {
+                assert(entry.homepage === false || /^https:\/\//.test(entry.homepage),
+                    `repos["${name}"]: homepage must be false or an https:// URL`);
+            }
+        });
+    });
+
+    test('Config', 'non-GitHub projects are complete and valid', () => {
+        const ids = new Set();
+        (P.projects || []).forEach((project, i) => {
+            const where = `projects[${i}] (${project.id || '?'})`;
+            checkEntry(where, project, PROJECT_KEYS, ['id', 'title', 'description', 'links']);
+            assert(!ids.has(project.id), `${where}: duplicate id`);
+            ids.add(project.id);
+            assert(!P.repos[project.id], `${where}: id clashes with a repository name`);
+            if (project.date) assert(!Number.isNaN(Date.parse(project.date)), `${where}: date must be YYYY-MM-DD`);
+        });
+    });
+
+    test('Config', 'no personal email addresses (public repository)', () => {
+        const found = JSON.stringify(P).match(EMAIL_RE) || [];
+        const extra = found.filter((e) => !ALLOWED_EMAILS.includes(e.toLowerCase()));
+        equal(extra, [], 'unexpected email addresses in config.js');
+    });
+
+    // ---------------------------------------------------------------- Styles
+
+    test('Styles', 'every context has a color in style.css', () => {
+        const fixture = document.getElementById('fixture');
+        const colorOf = (context) => {
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.dataset.context = context;
+            fixture.append(span);
+            const color = getComputedStyle(span).color;
+            span.remove();
+            return color;
+        };
+        const fallback = colorOf('__none__');
+        Object.keys(P.contexts).forEach((id) => {
+            const token = getComputedStyle(document.documentElement).getPropertyValue(`--ctx-${id}`).trim();
+            assert(token, `missing CSS token --ctx-${id} in :root`);
+            assert(colorOf(id) !== fallback, `missing rule .tag[data-context="${id}"] in style.css`);
+        });
+    });
+
+    // ---------------------------------------------------------------- Logic
+
+    test('Logic', 'sources: every account fully, other owners only for the selected repos', () => {
+        const sources = Core.sources();
+        P.github.accounts.forEach((account) => {
+            const s = sources.find((x) => x.owner === account);
+            assert(s && s.names === null, `${account} should be fetched in full`);
+        });
+        (P.github.repos || []).forEach((full) => {
+            const [owner, name] = full.split('/');
+            const s = sources.find((x) => x.owner.toLowerCase() === owner.toLowerCase());
+            assert(s, `owner ${owner} is not fetched`);
+            if (s.names) assert(s.names.has(name.toLowerCase()), `${full} is not selected`);
+        });
+        equal(Core.sourceSignature(), JSON.stringify([P.github.accounts, P.github.repos || []]));
+    });
+
+    test('Logic', 'type and context come from topics, else from the defaults', () => {
+        const tagged = Core.fromRepo(fakeRepo({ topics: ['library', 'education'] }));
+        equal([tagged.type, tagged.context], ['library', 'education']);
+        const plain = Core.fromRepo(fakeRepo({ topics: [] }));
+        equal([plain.type, plain.context], [P.defaultType, P.defaultContext]);
+        const unknown = Core.fromRepo(fakeRepo({ topics: ['something-else'] }));
+        equal([unknown.type, unknown.context], [P.defaultType, P.defaultContext]);
+    });
+
+    test('Logic', 'config.js overrides beat GitHub topics and description', () => {
+        const [name, entry] = Object.entries(P.repos).find(([, e]) => e.type && e.context && e.description);
+        const project = Core.fromRepo(fakeRepo({ name, topics: ['trading', 'course'], description: 'From GitHub' }));
+        equal([project.type, project.context, project.description], [entry.type, entry.context, entry.description]);
+    });
+
+    test('Logic', 'titles fall back to a readable version of the repo name', () => {
+        equal(Core.fromRepo(fakeRepo({ name: 'my_cool-repo' })).title, 'My cool repo');
+    });
+
+    test('Logic', 'forks, hidden-topic repos and hidden overrides are not shown', () => {
+        assert(Core.isVisible(fakeRepo({})), 'a normal repo should be visible');
+        assert(!Core.isVisible(fakeRepo({ fork: true })), 'forks must be hidden');
+        assert(!Core.isVisible(fakeRepo({ topics: [P.hideTopic] })), `topic ${P.hideTopic} must hide`);
+        P.repos['zz-hidden-test'] = { hidden: true };
+        try {
+            assert(!Core.isVisible(fakeRepo({ name: 'zz-hidden-test' })), 'hidden: true must hide');
+        } finally {
+            delete P.repos['zz-hidden-test'];
+        }
+    });
+
+    test('Logic', 'website links get a friendly label and can be replaced or hidden', () => {
+        equal(Core.homepageLink(fakeRepo({ homepage: 'https://hub.docker.com/r/a/b' }), {}).label, 'Docker Hub');
+        equal(Core.homepageLink(fakeRepo({ homepage: 'https://example.org' }), {}).label, 'Website');
+        equal(Core.homepageLink(fakeRepo({ homepage: 'https://example.org' }), { homepage: false }), null);
+        equal(Core.homepageLink(fakeRepo({ homepage: '' }), {}), null);
+        equal(Core.homepageLink(fakeRepo({ homepage: 'not a url' }), {}), null);
+        equal(Core.homepageLink(fakeRepo({}), { homepage: 'https://pypi.org/project/x' }).url, 'https://pypi.org/project/x');
+    });
+
+    test('Logic', 'sorting: featured first, then newest, undated last, then title', () => {
+        const items = [
+            { title: 'B old', date: '2020-01-01', featured: false },
+            { title: 'Undated', date: null, featured: false },
+            { title: 'Pinned', date: null, featured: true },
+            { title: 'New', date: '2026-01-01', featured: false },
+            { title: 'A old', date: '2020-01-01', featured: false },
+        ];
+        equal(items.sort(Core.byRelevance).map((i) => i.title), ['Pinned', 'New', 'A old', 'B old', 'Undated']);
+    });
+
+    test('Logic', 'filter links: #<plural> selects a type, anything else shows all', () => {
+        const [first, second] = Object.keys(P.types);
+        const counts = { [first]: 2 };
+        equal(Core.filterFromHash(counts, `#${Core.slugOf(first)}`), first);
+        equal(Core.filterFromHash(counts, `#${Core.slugOf(first).toUpperCase()}`), first);
+        equal(Core.filterFromHash(counts, `#${Core.slugOf(second)}`), 'all', 'a type without projects');
+        equal(Core.filterFromHash(counts, ''), 'all');
+        equal(Core.filterFromHash(counts, '#nope'), 'all');
+    });
+
+    test('Logic', 'offline fallback lists every override with the right owner', () => {
+        const fallback = Core.fallbackRepos();
+        equal(fallback.length, Object.keys(P.repos).length);
+        const owners = Object.fromEntries((P.github.repos || []).map((f) => [f.split('/')[1], f.split('/')[0]]));
+        fallback.forEach((repo) => {
+            const owner = owners[repo.name] || P.github.accounts[0];
+            equal(repo.url, `https://github.com/${owner}/${repo.name}`);
+        });
+        const projects = Core.buildProjects(null);
+        const hidden = Object.values(P.repos).filter((e) => e.hidden).length;
+        equal(projects.length, fallback.length - hidden + (P.projects || []).length, 'fallback list size');
+    });
+
+    // ---------------------------------------------------------------- Rendering
+
+    test('Rendering', 'a project shows its context tag, type label, date and safe links', () => {
+        const project = Core.fromRepo(fakeRepo({ topics: ['course', 'education'], homepage: 'https://example.org' }));
+        const node = Core.renderProject(project);
+        equal(node.dataset.type, 'course');
+        equal(node.querySelector('.tag').dataset.context, 'education');
+        equal(node.querySelector('.tag').textContent, P.contexts.education.title);
+        equal(node.querySelector('.kind').textContent, P.types.course.label);
+        assert(node.querySelector('time.date'), 'date is missing');
+        const links = [...node.querySelectorAll('a')];
+        assert(links.length >= 3, 'expected title, Source and Website links');
+        links.forEach((a) => {
+            equal(a.target, '_blank', `${a.textContent} target`);
+            assert(a.rel.includes('noopener'), `${a.textContent} needs rel=noopener`);
+            equal([a.dataset.project, a.dataset.category], ['zz-test', 'course'], `${a.textContent} analytics data`);
+        });
+    });
+
+    test('Rendering', 'text from GitHub is never interpreted as HTML', () => {
+        const evil = '<img src=x onerror="window.__xss=1"><b>bold</b>';
+        const node = Core.renderProject(Core.fromRepo(fakeRepo({ name: 'zz-xss', description: evil })));
+        const desc = node.querySelector('.desc');
+        equal(desc.children.length, 0, 'no elements inside the description');
+        equal(desc.textContent, evil);
+        assert(!window.__xss, 'script ran');
+    });
+
+    test('Rendering', 'links that are not http(s) are dropped', () => {
+        const project = Core.fromManual({
+            id: 'zz-manual', title: 'Manual', description: 'x', type: 'app', context: 'tech',
+            links: [{ label: 'Bad', url: 'javascript:alert(1)' }, { label: 'Good', url: 'https://example.org' }],
+        });
+        const labels = [...Core.renderProject(project).querySelectorAll('.links a')].map((a) => a.textContent);
+        equal(labels, ['Good']);
+    });
+
+    test('Rendering', 'filters: only types with projects, counted, in config order; filtering hides the rest', () => {
+        const [a, b, c] = Object.keys(P.types);
+        const projects = [
+            Core.fromRepo(fakeRepo({ name: 'zz-1', topics: [c] })),
+            Core.fromRepo(fakeRepo({ name: 'zz-2', topics: [a] })),
+            Core.fromRepo(fakeRepo({ name: 'zz-3', topics: [a] })),
+        ];
+        const fixture = document.getElementById('fixture');
+        const list = document.createElement('div');
+        const filters = document.createElement('nav');
+        fixture.append(filters, list);
+        try {
+            projects.forEach((p) => list.append(Core.renderProject(p)));
+            Core.renderFilters(filters, { [a]: 2, [c]: 1 }, 3);
+            const buttons = [...filters.querySelectorAll('button')];
+            equal(buttons.map((x) => x.dataset.filter), ['all', a, c], `no button for "${b}" (no projects)`);
+            equal(buttons.map((x) => x.querySelector('.count').textContent), ['3', '2', '1']);
+
+            Core.applyFilter(list, filters, a);
+            equal([...list.querySelectorAll('.item')].map((x) => x.hidden), [true, false, false]);
+            equal(buttons.map((x) => x.getAttribute('aria-pressed')), ['false', 'true', 'false']);
+
+            Core.applyFilter(list, filters, 'all');
+            equal([...list.querySelectorAll('.item')].filter((x) => x.hidden).length, 0);
+        } finally {
+            list.remove();
+            filters.remove();
+        }
+    });
+
+    // ---------------------------------------------------------------- Pages (HTTP)
+
+    const PAGES = ['index.html', 'privacy.html', '404.html'];
+
+    async function fetchText(path) {
+        const res = await fetch(`../${path}`, { cache: 'no-store' });
+        assert(res.ok, `${path}: HTTP ${res.status}`);
+        return res.text();
+    }
+
+    async function fetchPage(path) {
+        return new DOMParser().parseFromString(await fetchText(path), 'text/html');
+    }
+
+    test('Pages', 'every page follows the static-site rules', async () => {
+        for (const page of PAGES) {
+            const doc = await fetchPage(page);
+            equal(doc.documentElement.lang, 'en', `${page} lang`);
+            assert(doc.title.trim(), `${page}: missing <title>`);
+            assert(doc.querySelector('meta[name="viewport"]'), `${page}: missing viewport meta`);
+            assert(doc.querySelector('link[rel="stylesheet"][href="assets/css/style.css"]'), `${page}: missing style.css`);
+            assert(doc.querySelector('script[src="assets/js/analytics.js"]'), `${page}: missing analytics.js`);
+
+            doc.querySelectorAll('script[src]').forEach((s) => {
+                const src = s.getAttribute('src');
+                assert(s.hasAttribute('defer'), `${page}: ${src} must be defer`);
+                assert(s.type !== 'module', `${page}: ${src} must not be a module (breaks file://)`);
+                assert(!/^(https?:)?\/\//.test(src), `${page}: external script ${src} (no CDNs)`);
+            });
+            doc.querySelectorAll('link[rel="stylesheet"]').forEach((l) => {
+                assert(!/^(https?:)?\/\//.test(l.getAttribute('href')), `${page}: external stylesheet (no CDNs or web fonts)`);
+            });
+            doc.querySelectorAll('[href], [src]').forEach((n) => {
+                if (n.tagName === 'BASE') return;
+                const url = n.getAttribute('href') || n.getAttribute('src');
+                assert(!/^\/(?!\/)/.test(url), `${page}: root-absolute link "${url}" (use relative links)`);
+            });
+            doc.querySelectorAll('a[href^="mailto:"]').forEach((a) => {
+                equal(a.getAttribute('href'), 'mailto:support@madx.it', `${page}: contact address`);
+            });
+        }
+    }, { http: true });
+
+    test('Pages', 'the home page has the list, the filters and the scripts in the right order', async () => {
+        const doc = await fetchPage('index.html');
+        assert(doc.querySelector('[data-projects]'), 'missing [data-projects]');
+        assert(doc.querySelector('[data-filters]'), 'missing [data-filters]');
+        const scripts = [...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
+        equal(scripts, ['assets/js/analytics.js', 'assets/js/config.js', 'assets/js/main.js']);
+        equal(doc.querySelector('link[rel="canonical"]').href, 'https://madx.it/');
+    }, { http: true });
+
+    test('Pages', 'the footer is identical on every page', async () => {
+        const footers = [];
+        for (const page of PAGES) {
+            const footer = (await fetchPage(page)).querySelector('footer.footer');
+            assert(footer, `${page}: missing footer`);
+            assert(footer.querySelector('[data-consent-open]'), `${page}: footer needs the Cookie settings button`);
+            const version = footer.querySelector('[data-version]');
+            assert(version && /^v\d+\.\d+\.\d+$/.test(version.textContent), `${page}: footer needs the version as vX.Y.Z`);
+            footers.push(footer.innerHTML.replace(/\s+/g, ' ').trim());
+        }
+        footers.forEach((f, i) => equal(f, footers[0], `${PAGES[i]} footer differs from index.html`));
+    }, { http: true });
+
+    test('Pages', 'GitHub Pages files: sitemap pages exist, robots, CNAME, .nojekyll', async () => {
+        const sitemap = await fetchText('sitemap.xml');
+        const locs = [...sitemap.matchAll(/<loc>https:\/\/madx\.it\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html');
+        assert(locs.length, 'sitemap.xml lists no pages');
+        for (const path of locs) await fetchText(path);
+        assert((await fetchText('robots.txt')).includes('Sitemap: https://madx.it/sitemap.xml'), 'robots.txt must point to the sitemap');
+        equal((await fetchText('CNAME')).trim(), 'madx.it');
+        await fetchText('.nojekyll');
+    }, { http: true });
+
+    test('Pages', 'the privacy notice lists exactly the storage the code uses', async () => {
+        const privacy = await fetchText('privacy.html');
+        const analytics = await fetchText('assets/js/analytics.js');
+        const consentKey = /CONSENT_KEY = '([^']+)'/.exec(analytics)[1];
+        const gaId = /GA_ID = 'G-([A-Z0-9]+)'/.exec(analytics)[1];
+        equal(consentKey, CONSENT_KEY, 'tests and analytics.js disagree on the consent key');
+        [consentKey, Core.CACHE_KEY, '_ga', `_ga_${gaId}`].forEach((name) => {
+            assert(privacy.includes(`<code>${name}</code>`), `privacy.html must list ${name}`);
+        });
+        ['13 months', '14 months', '6 months', 'Garante', 'withdraw your consent', 'Data Privacy Framework']
+            .forEach((text) => assert(privacy.includes(text), `privacy.html should mention "${text}"`));
+    }, { http: true });
+
+    test('Pages', 'no personal email addresses in pages and scripts', async () => {
+        const files = PAGES.concat(['assets/js/config.js', 'assets/js/main.js', 'assets/js/analytics.js', 'README.md', 'CLAUDE.md']);
+        for (const file of files) {
+            const found = (await fetchText(file)).match(EMAIL_RE) || [];
+            const extra = found.filter((e) => !ALLOWED_EMAILS.includes(e.toLowerCase()));
+            equal(extra, [], `${file}: unexpected email addresses`);
+        }
+    }, { http: true });
+
+    // ---------------------------------------------------------------- Integration (HTTP)
+
+    const CONSENT_KEY = 'madx:consent:v1';
+
+    const FAKE_REPOS = [
+        fakeRepo({ name: 'zz-app', pushed: '2026-03-01T00:00:00Z', stars: 3 }),
+        fakeRepo({ name: 'zz-lib', topics: ['library'], pushed: '2025-03-01T00:00:00Z' }),
+        fakeRepo({ name: 'zz-course', topics: ['course', 'education'], pushed: '2024-03-01T00:00:00Z' }),
+        fakeRepo({ name: 'zz-fork', fork: true }),
+        fakeRepo({ name: 'zz-hidden', topics: [P.hideTopic] }),
+    ];
+
+    async function withSite({ hash = '', consent = null }, fn) {
+        const saved = { repos: localStorage.getItem(Core.CACHE_KEY), consent: localStorage.getItem(CONSENT_KEY) };
+        localStorage.setItem(Core.CACHE_KEY, JSON.stringify({
+            signature: Core.sourceSignature(), time: Date.now(), repos: FAKE_REPOS,
+        }));
+        if (consent) localStorage.setItem(CONSENT_KEY, JSON.stringify({ value: consent, time: Date.now() }));
+        else localStorage.removeItem(CONSENT_KEY);
+
+        const frame = document.createElement('iframe');
+        frame.className = 'site';
+        const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+        frame.src = `../index.html${hash}`;
+        document.getElementById('fixture').append(frame);
+        try {
+            await loaded;
+            const win = frame.contentWindow;
+            const doc = frame.contentDocument;
+            const events = [];
+            win.console.info = (message, params) => {
+                const name = /^\[analytics\] (\w+)/.exec(String(message));
+                if (name) events.push({ name: name[1], params });
+            };
+            win.addEventListener('click', (e) => e.preventDefault()); // keep links from opening
+            await waitFor(() => doc.querySelector('.item'), 'the project list');
+            await fn({ frame, win, doc, events });
+        } finally {
+            frame.remove();
+            ['repos', 'consent'].forEach((k) => {
+                const key = k === 'repos' ? Core.CACHE_KEY : CONSENT_KEY;
+                if (saved[k] === null) localStorage.removeItem(key);
+                else localStorage.setItem(key, saved[k]);
+            });
+        }
+    }
+
+    const visibleTitles = (doc) => [...doc.querySelectorAll('.item')].filter((x) => !x.hidden)
+        .map((x) => x.querySelector('.title').textContent);
+
+    test('Integration', 'the home page lists repos and projects and filters them', async () => {
+        await withSite({ consent: 'granted' }, async ({ win, doc, events }) => {
+            const expected = 3 + (P.projects || []).length; // zz-app, zz-lib, zz-course + non-GitHub work
+            equal(doc.querySelectorAll('.item').length, expected, 'forks and hidden repos excluded');
+
+            const libraries = doc.querySelector('button[data-filter="library"]');
+            assert(libraries, 'Libraries filter missing');
+            libraries.click();
+            equal(win.location.hash, `#${Core.slugOf('library')}`);
+            equal(visibleTitles(doc), ['Zz lib']);
+            equal(events.at(-1), { name: 'project_filter', params: { category: 'library' } });
+
+            doc.querySelector('.item:not([hidden]) .title a').click();
+            equal(events.at(-1), { name: 'project_click', params: { project: 'zz-lib', category: 'library', link_type: 'title' } });
+
+            doc.querySelector('a[href^="mailto:"]').click();
+            equal(events.at(-1), { name: 'contact_click', params: { method: 'email' } });
+
+            const banner = doc.querySelector('.consent');
+            assert(!banner || banner.hidden, 'banner must stay hidden after consent');
+            assert(!doc.querySelector('script[src*="googletagmanager"]'), 'Google Analytics must not load outside madx.it');
+        });
+    }, { http: true, live: true });
+
+    test('Integration', 'a filter link opens the list already filtered', async () => {
+        await withSite({ hash: `#${Core.slugOf('course')}`, consent: 'denied' }, async ({ doc }) => {
+            equal(visibleTitles(doc), ['Zz course']);
+            equal(doc.querySelector('button[data-filter="course"]').getAttribute('aria-pressed'), 'true');
+        });
+    }, { http: true, live: true });
+
+    test('Integration', 'cookie banner: small card in the bottom-right corner, Accept and Decline look the same', async () => {
+        await withSite({}, async ({ win, doc }) => {
+            const banner = await waitFor(() => doc.querySelector('.consent:not([hidden])'), 'the cookie banner');
+            await T.wait(400); // entrance animation
+            const box = banner.getBoundingClientRect();
+            equal(win.getComputedStyle(banner).position, 'fixed');
+            assert(box.left > win.innerWidth / 2, `banner must sit on the right (left edge at ${Math.round(box.left)}px)`);
+            assert(win.innerWidth - box.right <= 40 && win.innerHeight - box.bottom <= 40, 'banner must sit in the bottom-right corner');
+            assert(box.width <= 360 && box.height <= 260, `banner too big: ${Math.round(box.width)}×${Math.round(box.height)}px`);
+            equal(doc.body.firstElementChild, banner, 'banner first in the page for keyboard and screen readers');
+
+            assert(banner.querySelector('a[href="privacy.html"]'), 'banner must link the privacy notice');
+            const close = banner.querySelector('.consent-close');
+            assert(close && close.dataset.choice === 'denied' && close.getAttribute('aria-label'), 'X must exist, be labelled and mean Decline');
+            const decline = banner.querySelector('.consent-actions [data-choice="denied"]');
+            const accept = banner.querySelector('.consent-actions [data-choice="granted"]');
+            const look = (b) => {
+                const s = win.getComputedStyle(b);
+                return [s.color, s.backgroundColor, s.borderTopColor, s.fontSize, s.fontWeight, Math.round(b.getBoundingClientRect().width)];
+            };
+            equal(look(decline), look(accept), 'Decline must look exactly like Accept');
+        });
+    }, { http: true, live: true });
+
+    test('Integration', 'cookie banner: Decline is stored and nothing is tracked', async () => {
+        await withSite({}, async ({ doc, events }) => {
+            const banner = await waitFor(() => doc.querySelector('.consent:not([hidden])'), 'the cookie banner');
+            banner.querySelector('.consent-actions [data-choice="denied"]').click();
+            assert(banner.hidden, 'banner should close');
+            equal(JSON.parse(localStorage.getItem(CONSENT_KEY)).value, 'denied');
+            doc.querySelector('.item .title a').click();
+            equal(events.length, 0, 'no events after Decline');
+            assert(!doc.querySelector('script[src*="googletagmanager"]'), 'Google Analytics must not load');
+            assert(!doc.cookie.includes('_ga'), 'no analytics cookies');
+        });
+    }, { http: true, live: true });
+
+    test('Integration', 'cookie banner: the X counts as Decline and the banner does not come back', async () => {
+        await withSite({}, async ({ frame, doc }) => {
+            const banner = await waitFor(() => doc.querySelector('.consent:not([hidden])'), 'the cookie banner');
+            banner.querySelector('.consent-close').click();
+            assert(banner.hidden, 'X should close the banner');
+            equal(JSON.parse(localStorage.getItem(CONSENT_KEY)).value, 'denied');
+
+            const reloaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+            frame.contentWindow.location.reload();
+            await reloaded;
+            const doc2 = frame.contentDocument;
+            await waitFor(() => doc2.querySelector('.item'), 'the reloaded page');
+            assert(!doc2.querySelector('.consent:not([hidden])'), 'banner must not reappear after a choice');
+        });
+    }, { http: true, live: true });
+
+    test('Integration', 'cookie banner: "Cookie settings" reopens it with the current choice, to withdraw consent', async () => {
+        await withSite({ consent: 'granted' }, async ({ doc }) => {
+            const settings = doc.querySelector('footer [data-consent-open]');
+            settings.click();
+            const banner = await waitFor(() => doc.querySelector('.consent:not([hidden])'), 'the reopened banner');
+            assert(/accepted/.test(banner.querySelector('.consent-status').textContent), 'current choice must be shown');
+            equal(doc.activeElement, banner, 'focus moves to the banner');
+            banner.querySelector('.consent-actions [data-choice="denied"]').click();
+            equal(JSON.parse(localStorage.getItem(CONSENT_KEY)).value, 'denied', 'consent withdrawn');
+            equal(doc.activeElement, settings, 'focus returns to Cookie settings');
+        });
+    }, { http: true, live: true });
+
+    window.addEventListener('load', () => window.T.run());
+})();
