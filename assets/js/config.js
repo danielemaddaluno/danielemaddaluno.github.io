@@ -16,6 +16,7 @@ window.PORTFOLIO = {
             'danielemaddaluno/school-course-machinelearning',
             'danielemaddaluno/chocobuzzi',
             'danielemaddaluno/latex-yml',
+            'danielemaddaluno/lancia_y_gear_knob',
         ],
         // How long the GitHub API responses are reused from localStorage.
         // Unauthenticated API calls are limited to 60 per hour per visitor IP;
@@ -37,7 +38,7 @@ window.PORTFOLIO = {
     // Where a project belongs: the colored tag on each project.
     // Each id needs a color token --ctx-<id> in style.css.
     contexts: {
-        tech: { title: 'Tech', description: 'Software and developer tools' },
+        tech: { title: 'Tech', description: 'Software, developer tools and maker projects' },
         education: { title: 'Education', description: 'Built for schools, teachers and students' },
         trading: { title: 'Trading', description: 'Tools and research for the financial markets' },
     },
@@ -127,6 +128,16 @@ window.PORTFOLIO = {
             title: 'Chocobuzzi',
             description: 'Scripts that set up a school computer lab in one go: they install the course software on student and teacher PCs with Chocolatey, together with the programs that need their own installers, such as Packet Tracer, VirtualBox, MySQL Workbench and the Veyon classroom manager.',
             tech: ['Batch', 'Chocolatey', 'Windows'],
+        },
+
+        lancia_y_gear_knob: {
+            type: 'tool',
+            context: 'tech',
+            title: 'Lancia Y gear knob',
+            description: 'Replacement gear knob for a Lancia Y, ready to 3D print. A 3D model of the worn original, made with Hunyuan 3D, is rebuilt by a Python pipeline developed with Claude Code: original shape restored, shaft bore added, a snap-in insert with large gear numbers, and fit and palm-comfort checks for every version.',
+            tech: ['Python', 'trimesh', '3D printing'],
+            // Points to the latest version folder (output/vNN/): update it when a new version is published.
+            links: [{ label: 'STL file', url: 'https://github.com/danielemaddaluno/lancia_y_gear_knob/blob/main/output/v05/knob_and_insert_v05.stl' }],
         },
 
         // ---------- Libraries ----------

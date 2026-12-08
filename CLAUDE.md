@@ -77,7 +77,7 @@ and one **context** (what it relates to), shown as two labels above its title, e
 
 | Context id | Tag | Use for |
 |---|---|---|
-| `tech` | Tech | Software and developer tools (the default) |
+| `tech` | Tech | Software, developer tools and maker projects (the default) |
 | `education` | Education | Anything made for schools, teachers or students |
 | `trading` | Trading | Tools and research for the financial markets |
 
@@ -218,6 +218,19 @@ commits named `Finish Release-x.y.z` and tags `Release-x.y.z`. GitHub Pages publ
 the repository root (Settings → Pages → Deploy from a branch). Never commit, push or release
 unless asked.
 
+**Version number.** The only place it lives in the files is the footer of every page
+(`<span data-version>vX.Y.Z</span>`, written in the HTML so it shows without JS). For a release:
+bump it in `index.html`, `privacy.html` and `404.html` on `develop` (the tests check that the
+footers are identical and that the version looks like `vX.Y.Z`), commit as `Version x.y.z`, then:
+
+```sh
+git checkout main && git merge --no-ff develop -m "Finish Release-x.y.z"
+git tag -a Release-x.y.z -m "Release-x.y.z" && git push origin main --tags
+git checkout develop && git merge main && git push origin develop
+```
+
+Then update the **Status** section below.
+
 ## Decisions and why
 
 - **Jekyll removed** (Nov 2026): the old site was the Indigo theme with only demo content; plain
@@ -227,6 +240,9 @@ unless asked.
 - **One list instead of section pages**, with **filters by type** and a **context tag**: types
   answer "what is it", contexts answer "is it about school, trading or general tech". Both were
   requested by the owner; "Tools" was added because some projects are neither apps nor templates.
+- **`lancia_y_gear_knob` is a Tool in Tech** (2026-12-08): the owner does not want a "3D prints"
+  type; its Python pipeline generates and checks the printable part, so Tool fits best. Its "STL
+  file" link points to `output/v05/`: update it when the repo publishes a newer version.
 - **JobGate** is a non-GitHub project in context `education` (a school placement portal).
 - **Empty types and contexts are hidden**: Trading has no projects yet and appears by itself when
   one gets the `trading` context.
@@ -243,12 +259,15 @@ unless asked.
 
 ## Status (update this section when things change)
 
-As of 2026-12-01:
+As of 2026-12-08:
 
-- **Live:** release 2.0.1 on `main` (types, contexts, 15 projects). Uncommitted on `develop`:
-  the browser tests (`tests/`, 35 tests), `window.PortfolioCore` in `main.js`, `robots.txt`
-  (`Disallow: /tests/`), the GDPR review (new bottom-right banner with X in `analytics.js` and
-  `style.css`, full notice in `privacy.html`) and these docs. Next release: 2.1.0.
+- **Live:** release 2.0.1 on `main` (types, contexts, 15 projects).
+- **On `develop`, pushed but not released** (commit 8bdfb52): the browser tests (`tests/`),
+  `window.PortfolioCore` in `main.js`, `robots.txt` (`Disallow: /tests/`), the GDPR review (new
+  bottom-right banner with X, full notice in `privacy.html`) and these docs.
+- **Uncommitted on `develop`, ready for release 2.0.2:** the project
+  `danielemaddaluno/lancia_y_gear_knob` (Tool, Tech; 16 projects) and the version `v2.0.2` in
+  every footer. After the release, mark 2.0.2 as live here.
 - **Done in GA:** see "In the Google Analytics web UI" above.
 - **Waiting on the owner (manual, outside the repo):**
   - GA: check the Data Processing Terms and turn off unneeded Data sharing settings
