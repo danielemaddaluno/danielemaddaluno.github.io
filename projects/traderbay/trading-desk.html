@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TraderBay, trading desk · Daniele Maddaluno</title>
+    <meta name="description" content="The web panel of the TraderBay trading desk: traders, trades by month, filters, time zones and export.">
+    <meta name="author" content="Daniele Maddaluno">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://madx.it/projects/traderbay/trading-desk.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Daniele Maddaluno">
+    <meta property="og:title" content="TraderBay, trading desk">
+    <meta property="og:description" content="The web panel of the TraderBay trading desk: traders, trades by month, filters, time zones and export.">
+    <meta property="og:url" content="https://madx.it/projects/traderbay/trading-desk.html">
+    <meta property="og:image" content="https://madx.it/assets/images/traderbay/cover.jpg">
+    <link rel="icon" href="../../assets/images/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="../../assets/js/analytics.js" defer></script>
+    <script src="../../assets/js/main.js" defer></script>
+    <script src="../../assets/js/gallery.js" defer></script>
+</head>
+<body>
+    <nav class="nav" aria-label="Main">
+        <ul>
+            <li><a href="../../index.html">Projects</a></li>
+            <li><a href="index.html">TraderBay</a></li>
+        </ul>
+    </nav>
+
+    <div class="wrapper">
+        <main class="page">
+            <h1>Trading desk</h1>
+            <p class="lead">The internal panel for the people who followed the traders: who they are, what they traded, and when.</p>
+            <p class="nite-facts"><span class="tag" data-context="trading">Trading</span> <span class="kind">Web</span> <span class="kind">2022</span></p>
+
+            <section class="nite-gallery">
+                <h2>Every trade of the month</h2>
+                <p>The panel read the trades stored by the back end as they happened. Pick a month, and each row is an executed order: account, side, instrument, price, size and time.</p>
+                <div class="nite-wide nite-screens">
+                    <figure>
+                        <a href="../../assets/images/traderbay/desk-fills.webp"><img class="nite-shot" src="../../assets/images/traderbay/desk-fills.webp" alt="Trades: Buys in green and sells in red, ten or more per page" width="1800" height="1125" loading="lazy"></a>
+                        <figcaption><strong>Trades</strong>Buys in green and sells in red, ten or more per page</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section class="nite-gallery">
+                <h2>Finding what matters</h2>
+                <p>Any column can be sorted and filtered, and those not needed can be hidden. What is on screen can be exported to Excel, PDF or CSV.</p>
+                <div class="nite-wide nite-screens two">
+                    <figure>
+                        <a href="../../assets/images/traderbay/desk-filter.webp"><img class="nite-shot" src="../../assets/images/traderbay/desk-filter.webp" alt="Filters: Only two instruments, the micro contracts on S&amp;P 500 and Nasdaq" width="1800" height="1125" loading="lazy"></a>
+                        <figcaption><strong>Filters</strong>Only two instruments, the micro contracts on S&amp;P 500 and Nasdaq</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../../assets/images/traderbay/desk-columns.webp"><img class="nite-shot" src="../../assets/images/traderbay/desk-columns.webp" alt="Columns and time zone: The same trades with the time of Chicago, where futures are traded" width="1800" height="1125" loading="lazy"></a>
+                        <figcaption><strong>Columns and time zone</strong>The same trades with the time of Chicago, where futures are traded</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section class="nite-gallery">
+                <h2>The traders</h2>
+                <p>A list of all the people in the programme with their account, taken from the platform.</p>
+                <div class="nite-wide nite-screens">
+                    <figure>
+                        <a href="../../assets/images/traderbay/desk-traders.webp"><img class="nite-shot" src="../../assets/images/traderbay/desk-traders.webp" alt="Traders: Name and account, with a search on both" width="1800" height="1125" loading="lazy"></a>
+                        <figcaption><strong>Traders</strong>Name and account, with a search on both</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <div class="prose">
+                <h2>Details</h2>
+                <ul>
+                    <li>A trading day crosses several time zones: times can be shown for Central Europe,
+                        Chicago or UTC, and they follow daylight saving time.</li>
+                    <li>In English and Italian.</li>
+                    <li>Built with JSF, PrimeFaces and AdminFaces, on the same business logic and database as
+                        the rest of the back end.</li>
+                    <li>It was the last part to be developed: when the project stopped it covered traders and
+                        trades, and the rest was still to come.</li>
+                </ul>
+            </div>
+
+            <p class="nite-note">The pictures of the panel were taken in 2026 by running the original code on a local machine. Traders, accounts and trades are invented; the logo and the colours were refreshed for these pictures. TraderBay no longer exists: this page describes past work, it does not offer any service and it is not investment advice.</p>
+
+            <ul class="nite-more" aria-label="TraderBay pages">
+                <li><a href="index.html">Overview</a></li>
+                <li><a href="backend.html">Back end</a></li>
+                <li><a href="trading-desk.html" aria-current="page">Trading desk</a></li>
+                <li><a href="website.html">Website</a></li>
+            </ul>
+        </main>
+
+        <footer class="footer">
+            <p>Daniele Maddaluno © <span data-year>2026</span> · <span data-version>v2.0.2</span></p>
+            <p>
+                <a href="mailto:support@madx.it">support@madx.it</a> ·
+                <a href="../../privacy.html">Privacy</a> ·
+                <button type="button" class="linklike" data-consent-open>Cookie settings</button>
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

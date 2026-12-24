@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TraderBay · Daniele Maddaluno</title>
+    <meta name="description" content="What TraderBay was: a programme to train and fund futures traders, and the back end that collected and analysed every trade.">
+    <meta name="author" content="Daniele Maddaluno">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://madx.it/projects/traderbay/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Daniele Maddaluno">
+    <meta property="og:title" content="TraderBay">
+    <meta property="og:description" content="What TraderBay was: a programme to train and fund futures traders, and the back end that collected and analysed every trade.">
+    <meta property="og:url" content="https://madx.it/projects/traderbay/">
+    <meta property="og:image" content="https://madx.it/assets/images/traderbay/cover.jpg">
+    <link rel="icon" href="../../assets/images/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="../../assets/js/analytics.js" defer></script>
+    <script src="../../assets/js/main.js" defer></script>
+    <script src="../../assets/js/gallery.js" defer></script>
+</head>
+<body>
+    <nav class="nav" aria-label="Main">
+        <ul>
+            <li><a href="../../index.html">Projects</a></li>
+        </ul>
+    </nav>
+
+    <div class="wrapper">
+        <main class="page">
+            <h1>TraderBay</h1>
+            <p class="lead">A programme to find, train and fund futures traders, with a back end that followed every trade.</p>
+            <p class="nite-facts"><span class="tag" data-context="trading">Trading</span> <span class="kind">App</span> <span class="kind">2021–2022</span></p>
+
+            <figure class="nite-hero nite-wide">
+                <a class="screen" href="../../assets/images/traderbay/home.webp"><img src="../../assets/images/traderbay/home.webp" alt="Home page of the TraderBay website: Futures traders wanted!" width="1800" height="1125"></a>
+            </figure>
+
+            <div class="prose">
+                <h2>What it was</h2>
+                <p>TraderBay called itself a <em>trading skills accelerator</em>. It looked for people who
+                    trade futures, let them prove themselves on a simulator, and gave those who reached the
+                    target an account with the company’s money, followed by a supervisor and a risk desk.</p>
+                <p>The project stopped for lack of funding. The website and the service are no longer online.</p>
+
+                <h2>My part</h2>
+                <p>I worked only on the back end, from May 2021 to January 2022: the connection to the
+                    trading platform, the collection and analysis of the trades, the services that made
+                    them available, and the web panel of the trading desk. The website, the trading
+                    programme and the business were the work of the rest of the team.</p>
+
+                <h2>How the programme worked</h2>
+                <ol class="nite-steps">
+                    <li><strong>Evaluation</strong>: a simulated account, with a profit target to reach and
+                        a maximum loss never to touch.</li>
+                    <li><strong>Funded account</strong>: whoever passed traded for real with the company’s
+                        capital. Those coming from the smaller contracts first spent three months in an
+                        <em>incubator</em>.</li>
+                    <li><strong>Pro Trader</strong>: six stages, each with its own risk limits and target,
+                        and a share of the profits that grew along the way.</li>
+                    <li><strong>Supervision</strong>: at every step somebody looked at the trades,
+                        and that needed reliable data. This is where the back end came in.</li>
+                </ol>
+            </div>
+
+            <section class="list" aria-label="The parts of the project">
+                <article class="item nite-product">
+                    <a class="nite-thumb" href="backend.html" tabindex="-1" aria-hidden="true"><img src="../../assets/images/traderbay/trade-diagram.webp" alt="Diagram of a trade with its maximum adverse and favourable excursion" width="1800" height="1125" loading="lazy"></a>
+                    <div>
+                        <h3 class="title"><a href="backend.html">Back end</a></h3>
+                        <p class="desc">The client for the trading platform, the analysis of each trade and the services for the rest of the team.</p>
+                        <div class="meta">Java EE, WebSocket, Protocol Buffers, MyBatis, MariaDB</div>
+                    </div>
+                </article>
+                <article class="item nite-product">
+                    <a class="nite-thumb" href="trading-desk.html" tabindex="-1" aria-hidden="true"><img src="../../assets/images/traderbay/desk-fills.webp" alt="Trading desk: list of the trades of a month" width="1800" height="1125" loading="lazy"></a>
+                    <div>
+                        <h3 class="title"><a href="trading-desk.html">Trading desk</a></h3>
+                        <p class="desc">The web panel to look up traders and trades, with filters, time zones and export.</p>
+                        <div class="meta">JSF, PrimeFaces, AdminFaces, WildFly</div>
+                    </div>
+                </article>
+                <article class="item nite-product">
+                    <a class="nite-thumb" href="website.html" tabindex="-1" aria-hidden="true"><img src="../../assets/images/traderbay/why.webp" alt="TraderBay website: section Why TraderBay" width="1800" height="1125" loading="lazy"></a>
+                    <div>
+                        <h3 class="title"><a href="website.html">Website</a></h3>
+                        <p class="desc">How TraderBay introduced itself to traders. Made by others in the team, shown here for context.</p>
+                        <div class="meta">Not my work</div>
+                    </div>
+                </article>
+            </section>
+
+            <div class="prose">
+                <h2>Timeline</h2>
+                <div class="table-wrap">
+                    <table>
+                        <tbody>
+                            <tr><th>May 2021</th><td>First experiments with the API of the trading platform</td></tr>
+                            <tr><th>June 2021</th><td>A working Java client: sign-in, live prices, history of the ticks</td></tr>
+                            <tr><th>August 2021</th><td>Database, REST services, analysis of the trades, first release in the cloud</td></tr>
+                            <tr><th>October 2021</th><td>Three separate environments: test, paper trading and production</td></tr>
+                            <tr><th>November 2021</th><td>Trades received live and stored as they happen, intraday files, list of traders</td></tr>
+                            <tr><th>January 2022</th><td>The web panel of the trading desk; then development stops, after 14 releases</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <p class="nite-note">The pictures of the website come from a copy saved before it closed. Customer reviews and price lists are left out, and the headlines of the news feed are blurred. The pictures of the panel were taken in 2026 by running the original code on a local machine. Traders, accounts and trades are invented; the logo and the colours were refreshed for these pictures. TraderBay no longer exists: this page describes past work, it does not offer any service and it is not investment advice.</p>
+
+            <ul class="nite-more" aria-label="TraderBay pages">
+                <li><a href="index.html" aria-current="page">Overview</a></li>
+                <li><a href="backend.html">Back end</a></li>
+                <li><a href="trading-desk.html">Trading desk</a></li>
+                <li><a href="website.html">Website</a></li>
+            </ul>
+        </main>
+
+        <footer class="footer">
+            <p>Daniele Maddaluno © <span data-year>2026</span> · <span data-version>v2.0.2</span></p>
+            <p>
+                <a href="mailto:support@madx.it">support@madx.it</a> ·
+                <a href="../../privacy.html">Privacy</a> ·
+                <button type="button" class="linklike" data-consent-open>Cookie settings</button>
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

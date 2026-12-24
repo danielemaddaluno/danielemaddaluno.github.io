@@ -85,8 +85,8 @@ Then run the tests.
 
 ```
 index.html                Home page with the project list
-jobgate.html, jobgate-*.html  Pages of the JobGate project: overview, then access and one per audience
-nite.html, nite-*.html    Pages of the Nite project: overview, then one per product
+projects/<name>/          Pages of a project (jobgate, nite, traderbay): index.html is the overview,
+                          the other files are its subpages
 privacy.html              Privacy and cookie notice
 404.html                  "Page not found" page served by GitHub Pages
 assets/css/style.css      Styles (light and dark theme)

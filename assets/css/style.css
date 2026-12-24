@@ -537,7 +537,7 @@ img {
     white-space: nowrap;
 }
 
-/* ---------- Links to the live sites of a project (jobgate*.html) ---------- */
+/* ---------- Links to the live sites of a project (projects/jobgate/) ---------- */
 
 .portals {
     display: flex;
@@ -565,7 +565,7 @@ img {
     color: var(--bg);
 }
 
-/* ---------- Project pages (nite*.html, jobgate*.html): born for Nite, hence the prefix ---------- */
+/* ---------- Project pages (folder projects/): born for Nite, hence the prefix ---------- */
 
 .nite-facts {
     display: flex;
@@ -692,6 +692,46 @@ img {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 40px 24px;
 }
+
+/* Small square drawings, side by side also on a phone */
+.nite-screens.icons {
+    grid-template-columns: repeat(3, minmax(0, 190px));
+    justify-content: center;
+    gap: 24px clamp(12px, 4vw, 40px);
+}
+
+/* Diagram of a trade (projects/traderbay/backend.html): the text keeps the page colors */
+
+.page .trade-diagram {
+    --mae: #e34948;
+    --mfe: #2a78d6;
+    max-width: 560px;
+    margin: 3rem auto;
+}
+
+@media (prefers-color-scheme: dark) {
+    .page .trade-diagram {
+        --mae: #eb6263;
+        --mfe: #338ced;
+    }
+}
+
+.trade-diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.trade-diagram text { fill: var(--text); font-size: 12.5px; }
+.trade-diagram .name { fill: var(--heading); font-weight: 700; }
+.trade-diagram .entry { stroke: var(--muted); stroke-dasharray: 3 4; }
+.trade-diagram .price { fill: none; stroke: var(--heading); stroke-width: 2; stroke-linejoin: round; }
+.trade-diagram line.mae { stroke: var(--mae); stroke-width: 3; }
+.trade-diagram line.mfe { stroke: var(--mfe); stroke-width: 3; }
+.trade-diagram .dot { fill: var(--heading); stroke: var(--bg); stroke-width: 2; }
+.trade-diagram .dot.mae { fill: var(--mae); }
+.trade-diagram .dot.mfe { fill: var(--mfe); }
 
 /* Steps and product list */
 

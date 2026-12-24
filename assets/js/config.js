@@ -208,7 +208,7 @@ window.PORTFOLIO = {
 
     // Work that does not live in a public GitHub repository.
     //   id, type, context, title, description, tech: [..], links: [{label, url}],
-    //   page: 'name.html' (optional): a page of this site that presents the project;
+    //   page: 'projects/<id>/index.html' (optional): a page of this site that presents the project;
     //   the title and a "Learn more" link open it, before any other link,
     //   date: 'YYYY-MM-DD' (optional), featured: true (optional).
     projects: [
@@ -219,8 +219,8 @@ window.PORTFOLIO = {
             title: 'JobGate',
             description: 'Job portal of a school: approved companies publish job offers, students see the ones for their specialisation and decide whether to apply. Their data are never passed to companies. Running for two technical schools in Prato, Italy.',
             tech: ['Java', 'Jakarta Faces', 'PrimeFaces'],
-            // This page leads to the jobgate-*.html pages; the links to the two school portals are on all of them.
-            page: 'jobgate.html',
+            // The links to the two school portals are on every page of projects/jobgate/.
+            page: 'projects/jobgate/index.html',
             links: [],
             featured: true,
         },
@@ -231,10 +231,22 @@ window.PORTFOLIO = {
             title: 'Nite',
             description: 'Platform for clubs and event organisers to sell tickets and tables online: Android and iOS apps, a web back office and QR code check-in at the door. Developed from 2017 to 2019.',
             tech: ['Java', 'Swift', 'Kotlin'],
-            // Discontinued: there is no live site to link. nite.html leads to the nite-*.html pages.
-            page: 'nite.html',
+            // Discontinued: there is no live site to link.
+            page: 'projects/nite/index.html',
             links: [],
             date: '2019-11-09',
+        },
+        {
+            id: 'traderbay',
+            type: 'app',
+            context: 'trading',
+            title: 'TraderBay',
+            description: 'Back end of a programme that trained and funded futures traders: it collected every trade from the trading platform, measured how it went, and fed the web panel of the trading desk. Developed from 2021 to 2022, then stopped for lack of funding.',
+            tech: ['Java', 'WebSocket', 'PrimeFaces'],
+            // Discontinued: there is no live site to link.
+            page: 'projects/traderbay/index.html',
+            links: [],
+            date: '2022-01-17',
         },
     ],
 };

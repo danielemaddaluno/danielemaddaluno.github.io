@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url><loc>https://madx.it/</loc></url>
-    <url><loc>https://madx.it/jobgate.html</loc></url>
-    <url><loc>https://madx.it/jobgate-access.html</loc></url>
-    <url><loc>https://madx.it/jobgate-students.html</loc></url>
-    <url><loc>https://madx.it/jobgate-companies.html</loc></url>
-    <url><loc>https://madx.it/jobgate-staff.html</loc></url>
-    <url><loc>https://madx.it/nite.html</loc></url>
-    <url><loc>https://madx.it/nite-android.html</loc></url>
-    <url><loc>https://madx.it/nite-ios.html</loc></url>
-    <url><loc>https://madx.it/nite-backend.html</loc></url>
-    <url><loc>https://madx.it/nite-website.html</loc></url>
-    <url><loc>https://madx.it/nite-design.html</loc></url>
+    <url><loc>https://madx.it/projects/jobgate/</loc></url>
+    <url><loc>https://madx.it/projects/jobgate/access.html</loc></url>
+    <url><loc>https://madx.it/projects/jobgate/students.html</loc></url>
+    <url><loc>https://madx.it/projects/jobgate/companies.html</loc></url>
+    <url><loc>https://madx.it/projects/jobgate/staff.html</loc></url>
+    <url><loc>https://madx.it/projects/nite/</loc></url>
+    <url><loc>https://madx.it/projects/nite/android.html</loc></url>
+    <url><loc>https://madx.it/projects/nite/ios.html</loc></url>
+    <url><loc>https://madx.it/projects/nite/backend.html</loc></url>
+    <url><loc>https://madx.it/projects/nite/website.html</loc></url>
+    <url><loc>https://madx.it/projects/nite/design.html</loc></url>
+    <url><loc>https://madx.it/projects/traderbay/</loc></url>
+    <url><loc>https://madx.it/projects/traderbay/backend.html</loc></url>
+    <url><loc>https://madx.it/projects/traderbay/trading-desk.html</loc></url>
+    <url><loc>https://madx.it/projects/traderbay/website.html</loc></url>
     <url><loc>https://madx.it/privacy.html</loc></url>
 </urlset>

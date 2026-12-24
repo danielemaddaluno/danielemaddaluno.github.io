@@ -268,8 +268,8 @@
         return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
-    // A page of this site, e.g. "jobgate.html" (relative, so it also works on file://).
-    const isLocalPage = (url) => /^[\w-]+\.html$/.test(url || '');
+    // A page of this site, e.g. "projects/nite/index.html" (relative, so it also works on file://).
+    const isLocalPage = (url) => /^(?:[\w-]+\/)*[\w-]+\.html$/.test(url || '');
 
     function safeUrl(url) {
         return /^https?:\/\//i.test(url || '') || isLocalPage(url) ? url : null;
