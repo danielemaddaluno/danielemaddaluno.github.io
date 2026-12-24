@@ -13,7 +13,7 @@
     --heading: #222;
     --strong: #000;
     --muted: #757575;   /* small secondary text (AA on --bg) */
-    --faint: #999;      /* large, decorative text only */
+    --faint: #767676;   /* lightest text allowed (AA on --bg) */
     --accent: #4b0082;
     --border: #ededed;
     --surface: #fafafa;
@@ -37,7 +37,7 @@
         --heading: #ededed;
         --strong: #fff;
         --muted: #8f8f8f;
-        --faint: #777;
+        --faint: #808080;
         --accent: #b98cff;
         --border: #26262a;
         --surface: #141416;

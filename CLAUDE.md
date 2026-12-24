@@ -225,7 +225,8 @@ guidelines (10 June 2021, plus later decisions on banners). Reviewed on 2026-12-
   **X that equals Decline**. Scrolling is never consent. Every choice (X included) is remembered for
   ~6 months, then asked again; the banner must not reappear on every visit. "Cookie settings" in
   every footer reopens it, shows the current choice, and lets consent be withdrawn; withdrawing
-  deletes the `_ga` cookies.
+  deletes the `_ga` cookies. A choice made in one tab applies at once to the other open tabs
+  (`storage` event; a test checks it).
 - **To ask everyone again** (e.g. new tracking or new purposes), bump the version in `CONSENT_KEY`
   (`madx:consent:v1` → `v2`) and update the storage table in `privacy.html`.
 - **`privacy.html` is the full notice** (GDPR Art. 13): controller and contact, a table of every
@@ -291,7 +292,8 @@ sips -s format png -z 32 32 avatar.tiff --out favicon-32.png
 ## Run and check
 
 ```sh
-./run.sh            # http://localhost:3000 (python3 -m http.server); tests at /tests/
+./run.sh            # http://localhost:3000, only from this computer; tests at /tests/
+./run.sh 3000 0.0.0.0   # also from a phone on the same network
 open index.html     # file:// must keep working too
 tests/run.sh        # headless tests (python3 + Chrome); prints PASS/FAIL, exit 1 on failure
 ```
@@ -373,8 +375,7 @@ Then update the **Status** section below.
 
 As of 2026-12-24:
 
-- **Live:** release 2.0.2 on `main`.
-- **On `develop`, not released:** the JobGate, Nite and TraderBay pages with their pictures, one folder
-  per project (`projects/<id>/`), the image viewer (`gallery.js`), the shorter home title,
-  the LinkedIn link on the home page.
-- The footers already say `v2.1.0`, the version of the next release.
+- **Latest release: 2.1.1.** Fixes only: consent choices apply to all the open tabs, a malformed address
+  (`/#%`) no longer breaks the filters, lighter greys brought to a readable contrast, `run.sh` answers only
+  to this computer unless asked otherwise.
+- 2.1.0 brought the JobGate, Nite and TraderBay pages, the image viewer and the LinkedIn link.

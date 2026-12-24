@@ -36,6 +36,7 @@ what it relates to:
 ```sh
 ./run.sh            # serves the site at http://localhost:3000 (needs python3)
 ./run.sh 8080       # or on another port
+./run.sh 3000 0.0.0.0   # also from a phone on the same network
 ```
 
 You can also open `index.html` directly in the browser: everything works without a server.

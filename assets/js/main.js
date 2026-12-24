@@ -381,7 +381,13 @@
     const slugOf = (typeId) => P.types[typeId].title.toLowerCase().replace(/\s+/g, '-');
 
     function filterFromHash(counts, hash = location.hash) {
-        const slug = decodeURIComponent(hash.replace(/^#/, '')).toLowerCase();
+        let slug = hash.replace(/^#/, '');
+        try {
+            slug = decodeURIComponent(slug);
+        } catch {
+            // Malformed address such as "#%": no filter has that name, so everything is shown.
+        }
+        slug = slug.toLowerCase();
         const id = Object.keys(P.types).find((t) => slugOf(t) === slug);
         return id && counts[id] ? id : ALL;
     }

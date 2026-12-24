@@ -495,6 +495,26 @@
         assert(at < 0, `stray "*/" after: ${rest.slice(Math.max(0, at - 80), at).trim()}`);
     }, { http: true });
 
+    test('Styles', 'secondary text is readable: at least 4.5:1 on the background, light and dark', async () => {
+        const css = await fetchText('assets/css/style.css');
+        const blocks = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].map((m) => m[1]).slice(0, 2);
+        equal(blocks.length, 2, 'light and dark tokens');
+        const luminance = (hex) => {
+            const full = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, '$&$&') : hex;
+            const [r, g, b] = [1, 3, 5].map((i) => parseInt(full.slice(i, i + 2), 16) / 255)
+                .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        blocks.forEach((block, i) => {
+            const token = (name) => luminance(new RegExp(`--${name}:\\s*(#[0-9a-f]{3,6})`, 'i').exec(block)[1]);
+            ['text', 'muted', 'faint'].forEach((name) => {
+                const [low, high] = [token(name), token('bg')].sort((a, b) => a - b);
+                const ratio = (high + 0.05) / (low + 0.05);
+                assert(ratio >= 4.5, `--${name}, ${i ? 'dark' : 'light'}: contrast ${ratio.toFixed(2)}`);
+            });
+        });
+    }, { http: true });
+
     test('Pages', 'the privacy notice lists exactly the storage the code uses', async () => {
         const privacy = await fetchText('privacy.html');
         const analytics = await fetchText('assets/js/analytics.js');
@@ -602,6 +622,42 @@
             equal(doc.querySelector('button[data-filter="course"]').getAttribute('aria-pressed'), 'true');
         });
     }, { http: true, live: true });
+
+    test('Integration', 'a malformed address such as #% shows everything and the filters keep working', async () => {
+        await withSite({ hash: '#%' }, async ({ doc }) => {
+            const all = visibleTitles(doc).length;
+            const libraries = await waitFor(() => doc.querySelector('button[data-filter="library"]'), 'the filters');
+            equal(doc.querySelector('button[data-filter][aria-pressed="true"]').dataset.filter, 'all');
+            libraries.click();
+            await waitFor(() => visibleTitles(doc).length < all, 'the filter to work');
+            equal(visibleTitles(doc), ['Zz lib']);
+        });
+    }, { http: true });
+
+    test('Integration', 'consent withdrawn or given in another tab applies here at once', async () => {
+        await withSite({ consent: 'granted' }, async ({ win, doc, events }) => {
+            // This page is "the other tab": writing here sends a real storage event to the site.
+            const choose = (value) => localStorage.setItem(CONSENT_KEY, JSON.stringify({ value, time: Date.now() }));
+            const tracked = () => {
+                const before = events.length;
+                win.madxTrack('probe');
+                return events.length > before;
+            };
+            assert(tracked(), 'tracking is on after consent');
+
+            choose('denied');
+            await waitFor(() => !tracked(), 'tracking to stop');
+
+            doc.querySelector('[data-consent-open]').click();
+            assert(!doc.querySelector('.consent').hidden, 'the banner is open');
+            choose('granted');
+            await waitFor(tracked, 'tracking to start again');
+            assert(doc.querySelector('.consent').hidden, 'the banner closes: the choice is already made');
+
+            localStorage.removeItem(CONSENT_KEY);
+            await waitFor(() => !tracked(), 'tracking to stop when the choice is deleted');
+        });
+    }, { http: true });
 
     test('Integration', 'cookie banner: small card in the bottom-right corner, Accept and Decline look the same', async () => {
         await withSite({}, async ({ win, doc }) => {

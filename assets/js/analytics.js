@@ -10,6 +10,7 @@
  *   Bump the version in CONSENT_KEY to ask everyone again (e.g. when tracking changes).
  * - Any [data-consent-open] element (footer "Cookie settings") reopens the banner, showing
  *   the current choice, so consent can be withdrawn as easily as it was given.
+ * - A choice made in one tab applies at once to the other open tabs of the site.
  * - GA loads only on the production hosts; elsewhere events are logged to the console.
  *
  * Exposes window.madxTrack(eventName, params) and window.madxConsent (used by the tests).
@@ -171,6 +172,25 @@
 
     const choice = readChoice();
     if (choice && choice.value === 'granted') start();
+
+    // ---------- Other open tabs ----------
+
+    // Follow the stored choice: withdrawing consent in one tab must stop the tracking in all of them.
+    function followStoredChoice() {
+        const stored = readChoice();
+        if (stored && stored.value === 'granted') start();
+        else if (active) stop();
+        if (stored && banner) banner.hidden = true;
+    }
+
+    // "storage" fires only in the other tabs; the key is null when the whole storage is cleared.
+    window.addEventListener('storage', (event) => {
+        if (event.key === CONSENT_KEY || event.key === null) followStoredChoice();
+    });
+    // A page brought back by the browser's Back button did not receive the events in the meantime.
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) followStoredChoice();
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
         if (!choice) showBanner(null);
