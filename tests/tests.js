@@ -585,6 +585,11 @@
             doc.querySelector('a[href^="mailto:"]').click();
             equal(events.at(-1), { name: 'contact_click', params: { method: 'email' } });
 
+            const linkedin = doc.querySelector('.social a[data-contact="linkedin"]');
+            assert(linkedin && linkedin.href === 'https://www.linkedin.com/in/maddaluno/', 'LinkedIn link missing');
+            linkedin.click();
+            equal(events.at(-1), { name: 'contact_click', params: { method: 'linkedin' } });
+
             const banner = doc.querySelector('.consent');
             assert(!banner || banner.hidden, 'banner must stay hidden after consent');
             assert(!doc.querySelector('script[src*="googletagmanager"]'), 'Google Analytics must not load outside madx.it');
