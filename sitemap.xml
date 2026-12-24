@@ -2,6 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url><loc>https://madx.it/</loc></url>
     <url><loc>https://madx.it/jobgate.html</loc></url>
+    <url><loc>https://madx.it/jobgate-access.html</loc></url>
+    <url><loc>https://madx.it/jobgate-students.html</loc></url>
+    <url><loc>https://madx.it/jobgate-companies.html</loc></url>
+    <url><loc>https://madx.it/jobgate-staff.html</loc></url>
     <url><loc>https://madx.it/nite.html</loc></url>
     <url><loc>https://madx.it/nite-android.html</loc></url>
     <url><loc>https://madx.it/nite-ios.html</loc></url>

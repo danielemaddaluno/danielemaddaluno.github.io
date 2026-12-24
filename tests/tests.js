@@ -18,7 +18,8 @@
     // Common Italian words that never appear in English text: a cheap "is this English?" check.
     const ITALIAN_RE = /\b(della|delle|degli|dello|nella|nelle|sono|questo|questa|anche|perché|però|corso di|con il|per il)\b/i;
     const PAGES = [
-        'index.html', 'jobgate.html',
+        'index.html',
+        'jobgate.html', 'jobgate-access.html', 'jobgate-students.html', 'jobgate-companies.html', 'jobgate-staff.html',
         'nite.html', 'nite-android.html', 'nite-ios.html', 'nite-backend.html', 'nite-website.html', 'nite-design.html',
         'privacy.html', '404.html',
     ];
@@ -389,6 +390,22 @@
         const scripts = [...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
         equal(scripts, ['assets/js/analytics.js', 'assets/js/config.js', 'assets/js/main.js']);
         equal(doc.querySelector('link[rel="canonical"]').href, 'https://madx.it/');
+        equal(doc.title, 'Daniele Maddaluno', 'the home title is only the name');
+        equal(doc.querySelector('meta[property="og:title"]').content, doc.title, 'og:title');
+    }, { http: true });
+
+    test('Pages', 'every picture in a figure opens in the image viewer', async () => {
+        for (const page of PAGES) {
+            const doc = await fetchPage(page);
+            const pictures = [...doc.querySelectorAll('main figure img')];
+            if (!pictures.length) continue;
+            assert(doc.querySelector('script[src="assets/js/gallery.js"]'), `${page}: missing gallery.js`);
+            pictures.forEach((img) => {
+                const src = img.getAttribute('src');
+                const link = img.closest('a');
+                assert(link && link.getAttribute('href') === src, `${page}: ${src} must be a link to its own file`);
+            });
+        }
     }, { http: true });
 
     test('Pages', 'project pages: in the sitemap, link home, screenshots exist with size and alt text', async () => {
@@ -462,7 +479,7 @@
     }, { http: true });
 
     test('Pages', 'no personal email addresses in pages and scripts', async () => {
-        const files = PAGES.concat(['assets/js/config.js', 'assets/js/main.js', 'assets/js/analytics.js', 'README.md', 'CLAUDE.md']);
+        const files = PAGES.concat(['assets/js/config.js', 'assets/js/main.js', 'assets/js/analytics.js', 'assets/js/gallery.js', 'README.md', 'CLAUDE.md']);
         for (const file of files) {
             const found = (await fetchText(file)).match(EMAIL_RE) || [];
             const extra = found.filter((e) => !ALLOWED_EMAILS.includes(e.toLowerCase()));
@@ -614,6 +631,82 @@
             banner.querySelector('.consent-actions [data-choice="denied"]').click();
             equal(JSON.parse(localStorage.getItem(CONSENT_KEY)).value, 'denied', 'consent withdrawn');
             equal(doc.activeElement, settings, 'focus returns to Cookie settings');
+        });
+    }, { http: true, live: true });
+
+    async function withPage(path, fn) {
+        const frame = document.createElement('iframe');
+        const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+        frame.src = `../${path}`;
+        document.getElementById('fixture').append(frame);
+        try {
+            await loaded;
+            const win = frame.contentWindow;
+            const doc = frame.contentDocument;
+            const text = (selector) => doc.querySelector(`.gallery ${selector}`).textContent;
+            await fn({
+                win,
+                doc,
+                links: [...doc.querySelectorAll('main figure a')],
+                shown: () => [text('.gallery-title'), text('.gallery-text'), text('.gallery-count')],
+                picture: () => doc.querySelector('.gallery-stage img').getAttribute('src'),
+                press: (key) => doc.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })),
+            });
+        } finally {
+            frame.remove();
+        }
+    }
+
+    test('Integration', 'image viewer: opens the clicked picture with its caption, arrows move and wrap around', async () => {
+        await withPage('jobgate-students.html', async ({ win, doc, links, shown, picture, press }) => {
+            const total = links.length;
+            assert(!doc.querySelector('.gallery'), 'nothing is added to the page before the first click');
+            links[1].click();
+            assert(doc.querySelector('.gallery').open, 'the viewer opens');
+            equal(shown(), ['The offer', 'Profile, specialisation and contacts', `2 / ${total}`]);
+            equal(picture(), links[1].href);
+
+            press('ArrowLeft');
+            equal(shown()[2], `1 / ${total}`);
+            press('ArrowLeft');
+            equal(shown()[2], `${total} / ${total}`, 'before the first comes the last');
+            equal(picture(), links[total - 1].href);
+            doc.querySelector('.gallery-next').click();
+            equal(shown()[2], `1 / ${total}`, 'after the last comes the first');
+            doc.querySelector('.gallery-next').click();
+            doc.querySelector('.gallery-next').click();
+            equal(shown()[0], 'The PDF');
+
+            // Opened or moved with the keyboard, the browser marks the arrow as focused: no frame around it.
+            ['.gallery-prev', '.gallery-next'].forEach((name) => {
+                const arrow = doc.querySelector(name);
+                arrow.focus({ focusVisible: true });
+                assert(arrow.matches(':focus-visible'), `${name} has the keyboard focus`);
+                equal(win.getComputedStyle(arrow).outlineStyle, 'none', `${name}: no frame`);
+            });
+        });
+    }, { http: true, live: true });
+
+    test('Integration', 'image viewer: closing goes back to the last picture seen; modified clicks keep the link', async () => {
+        await withPage('nite-android.html', async ({ win, doc, links, shown, press }) => {
+            links[0].click();
+            equal(shown().slice(0, 2), ['Events', 'Tonight’s list, with favourites one tap away']);
+            press('ArrowRight');
+            const viewer = doc.querySelector('.gallery');
+            viewer.querySelector('.gallery-close').click();
+            assert(!viewer.open, 'the X closes the viewer');
+            equal(links.indexOf(doc.activeElement), 1, 'the focus is on the last picture seen');
+
+            press('ArrowRight');
+            assert(!viewer.open, 'the arrows do nothing when the viewer is closed');
+
+            links[2].click();
+            viewer.querySelector('.gallery-stage').click();
+            assert(!viewer.open, 'a click beside the picture closes the viewer');
+
+            win.addEventListener('click', (e) => e.preventDefault()); // keep the link from opening
+            links[2].dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true }));
+            assert(!viewer.open, 'Cmd + click must not open the viewer');
         });
     }, { http: true, live: true });
 

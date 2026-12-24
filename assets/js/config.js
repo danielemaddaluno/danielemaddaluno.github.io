@@ -217,9 +217,9 @@ window.PORTFOLIO = {
             type: 'app',
             context: 'education',
             title: 'JobGate',
-            description: 'Placement portal where a school\'s graduates and companies meet: graduate and company profiles, job opportunities and a staff area with Google sign-in, in five languages. Running for two Italian technical schools.',
+            description: 'Job portal of a school: approved companies publish job offers, students see the ones for their specialisation and decide whether to apply. Their data are never passed to companies. Running for two technical schools in Prato, Italy.',
             tech: ['Java', 'Jakarta Faces', 'PrimeFaces'],
-            // The links to the two school portals are on this page.
+            // This page leads to the jobgate-*.html pages; the links to the two school portals are on all of them.
             page: 'jobgate.html',
             links: [],
             featured: true,
