@@ -375,7 +375,8 @@ Then update the **Status** section below.
 
 As of 2026-12-24:
 
-- **Latest release: 2.1.1.** Fixes only: consent choices apply to all the open tabs, a malformed address
+- **Latest release: 2.1.2.** Only this file and the version number changed.
+- 2.1.1 brought fixes only: consent choices apply to all the open tabs, a malformed address
   (`/#%`) no longer breaks the filters, lighter greys brought to a readable contrast, `run.sh` answers only
   to this computer unless asked otherwise.
 - 2.1.0 brought the JobGate, Nite and TraderBay pages, the image viewer and the LinkedIn link.
