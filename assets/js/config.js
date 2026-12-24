@@ -208,6 +208,8 @@ window.PORTFOLIO = {
 
     // Work that does not live in a public GitHub repository.
     //   id, type, context, title, description, tech: [..], links: [{label, url}],
+    //   page: 'name.html' (optional): a page of this site that presents the project;
+    //   the title and a "Learn more" link open it, before any other link,
     //   date: 'YYYY-MM-DD' (optional), featured: true (optional).
     projects: [
         {
@@ -217,10 +219,9 @@ window.PORTFOLIO = {
             title: 'JobGate',
             description: 'Placement portal where a school\'s graduates and companies meet: graduate and company profiles, job opportunities and a staff area with Google sign-in, in five languages. Running for two Italian technical schools.',
             tech: ['Java', 'Jakarta Faces', 'PrimeFaces'],
-            links: [
-                { label: 'ITS Tullio Buzzi', url: 'https://jobgate.tulliobuzzi.edu.it/' },
-                { label: 'IIS Paolo Dagomari', url: 'https://jobgatedagomari.it/' },
-            ],
+            // The links to the two school portals are on this page.
+            page: 'jobgate.html',
+            links: [],
             featured: true,
         },
     ],

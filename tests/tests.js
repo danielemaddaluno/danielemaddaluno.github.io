@@ -17,8 +17,9 @@
     const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
     // Common Italian words that never appear in English text: a cheap "is this English?" check.
     const ITALIAN_RE = /\b(della|delle|degli|dello|nella|nelle|sono|questo|questa|anche|perché|però|corso di|con il|per il)\b/i;
+    const PAGES = ['index.html', 'jobgate.html', 'privacy.html', '404.html'];
     const REPO_KEYS = ['type', 'context', 'title', 'description', 'tech', 'links', 'homepage', 'featured', 'hidden'];
-    const PROJECT_KEYS = ['id', 'type', 'context', 'title', 'description', 'tech', 'links', 'date', 'featured'];
+    const PROJECT_KEYS = ['id', 'type', 'context', 'title', 'description', 'tech', 'page', 'links', 'date', 'featured'];
 
     const fakeRepo = (fields) => ({
         name: 'zz-test',
@@ -132,6 +133,8 @@
             assert(!ids.has(project.id), `${where}: duplicate id`);
             ids.add(project.id);
             assert(!P.repos[project.id], `${where}: id clashes with a repository name`);
+            assert(project.page || project.links.length, `${where}: needs a page or at least one link`);
+            if (project.page) assert(PAGES.includes(project.page), `${where}: page "${project.page}" is not in PAGES`);
             if (project.date) assert(!Number.isNaN(Date.parse(project.date)), `${where}: date must be YYYY-MM-DD`);
         });
     });
@@ -291,6 +294,17 @@
         equal(labels, ['Good']);
     });
 
+    test('Rendering', 'a project with its own page links to it first, in the same tab', () => {
+        const project = Core.fromManual({
+            id: 'zz-paged', title: 'Paged', description: 'x', type: 'app', context: 'tech',
+            page: 'zz-paged.html', links: [{ label: 'Site', url: 'https://example.org' }],
+        });
+        const links = [...Core.renderProject(project).querySelectorAll('a')];
+        equal(links.map((a) => a.getAttribute('href')), ['zz-paged.html', 'zz-paged.html', 'https://example.org']);
+        equal(links.map((a) => a.target), ['', '', '_blank'], 'only other sites open in a new tab');
+        equal(links.map((a) => a.dataset.link), ['title', 'learn more', 'site'], 'analytics data');
+    });
+
     test('Rendering', 'filters: only types with projects, counted, in config order; filtering hides the rest', () => {
         const [a, b, c] = Object.keys(P.types);
         const projects = [
@@ -322,8 +336,6 @@
     });
 
     // ---------------------------------------------------------------- Pages (HTTP)
-
-    const PAGES = ['index.html', 'privacy.html', '404.html'];
 
     async function fetchText(path) {
         const res = await fetch(`../${path}`, { cache: 'no-store' });
@@ -371,6 +383,31 @@
         const scripts = [...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
         equal(scripts, ['assets/js/analytics.js', 'assets/js/config.js', 'assets/js/main.js']);
         equal(doc.querySelector('link[rel="canonical"]').href, 'https://madx.it/');
+    }, { http: true });
+
+    test('Pages', 'project pages: in the sitemap, link home, screenshots exist with size and alt text', async () => {
+        const sitemap = await fetchText('sitemap.xml');
+        for (const { id, page } of (P.projects || []).filter((p) => p.page)) {
+            assert(sitemap.includes(`<loc>https://madx.it/${page}</loc>`), `${page}: missing from sitemap.xml`);
+            const doc = await fetchPage(page);
+            equal(doc.querySelector('link[rel="canonical"]').href, `https://madx.it/${page}`);
+            assert(doc.querySelector('nav a[href="index.html"]'), `${page}: needs a link back to the projects`);
+            const portals = [...doc.querySelectorAll('a[data-project]')];
+            assert(portals.length, `${page}: no tracked project links`);
+            portals.forEach((a) => {
+                equal(a.dataset.project, id, `${page}: data-project`);
+                assert(P.types[a.dataset.category] && a.dataset.link, `${page}: ${a.textContent} analytics data`);
+                assert(/^https:\/\//.test(a.getAttribute('href')), `${page}: ${a.textContent} must be https`);
+            });
+            for (const img of doc.querySelectorAll('main img')) {
+                const src = img.getAttribute('src');
+                assert(img.alt.trim(), `${page}: ${src} needs alt text`);
+                assert(img.hasAttribute('width') && img.hasAttribute('height'), `${page}: ${src} needs width and height`);
+                const res = await fetch(`../${src}`, { cache: 'no-store' });
+                assert(res.ok, `${page}: ${src} is missing`);
+            }
+            assert(!ITALIAN_RE.test(doc.querySelector('main').textContent), `${page}: text looks Italian`);
+        }
     }, { http: true });
 
     test('Pages', 'the footer is identical on every page', async () => {

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JobGate · Daniele Maddaluno</title>
+    <meta name="description" content="JobGate is the placement portal where a school's graduates and local companies meet. What it does, who it is for, and a look inside.">
+    <meta name="author" content="Daniele Maddaluno">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://madx.it/jobgate.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Daniele Maddaluno">
+    <meta property="og:title" content="JobGate: where graduates and companies meet">
+    <meta property="og:description" content="The placement portal of two Italian technical schools: what it does, who it is for, and a look inside.">
+    <meta property="og:url" content="https://madx.it/jobgate.html">
+    <meta property="og:image" content="https://madx.it/assets/images/jobgate/home.webp">
+    <link rel="icon" href="assets/images/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/analytics.js" defer></script>
+    <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+    <nav class="nav" aria-label="Main">
+        <ul>
+            <li><a href="index.html">Projects</a></li>
+        </ul>
+    </nav>
+
+    <div class="wrapper">
+        <main class="page">
+            <h1>JobGate</h1>
+            <p class="lead">The placement portal where a school's graduates and local companies meet.
+                Running for two technical schools in Prato, Italy.</p>
+
+            <!-- data-project/-category/-link feed the project_click event (see main.js). -->
+            <ul class="portals" aria-label="Live portals">
+                <li><a href="https://jobgate.tulliobuzzi.edu.it/" target="_blank" rel="noopener" data-project="jobgate" data-category="app" data-link="its tullio buzzi">Open ITS Tullio Buzzi</a></li>
+                <li><a href="https://jobgatedagomari.it/" target="_blank" rel="noopener" data-project="jobgate" data-category="app" data-link="iis paolo dagomari">Open IIS Paolo Dagomari</a></li>
+            </ul>
+
+            <div class="prose">
+                <h2>What it is for</h2>
+                <p>Technical schools know the companies around them, and those companies often look for
+                    people with exactly the skills the school teaches. JobGate gives that relationship one
+                    place: companies publish their openings, graduates find the ones that match their field
+                    of study, and the school looks after the network even after the diploma.</p>
+
+                <h2>Who uses it</h2>
+                <ul>
+                    <li><strong>Graduates</strong> register, share their CV, browse the job offers and
+                        apply to the ones they like.</li>
+                    <li><strong>Companies</strong> publish job offers, look for suitable profiles and start
+                        working with the school.</li>
+                    <li><strong>School staff</strong> sign in with their school Google account, decide which
+                        graduates and companies get access, and manage the offers.</li>
+                </ul>
+            </div>
+
+            <section class="shots" aria-labelledby="inside">
+                <h2 id="inside">A look inside</h2>
+                <p class="shots-note">The people, companies, dates and contacts listed in these screenshots
+                    are made up. The interface is shown in Italian; it is also available in English,
+                    French, German and Spanish.</p>
+
+                <figure>
+                    <a href="assets/images/jobgate/home.webp"><img src="assets/images/jobgate/home.webp" width="1566" height="750" alt="JobGate home page with three entrances: graduates, companies, and teachers and staff"></a>
+                    <figcaption><strong>Home page.</strong> One entrance for each audience: graduates and
+                        companies use their email, school staff their Google account.</figcaption>
+                </figure>
+                <figure>
+                    <a href="assets/images/jobgate/job-offers.webp"><img src="assets/images/jobgate/job-offers.webp" width="1566" height="750" loading="lazy" alt="Table of job offers with date, company, sector, and buttons for the PDF and the details"></a>
+                    <figcaption><strong>Job offers.</strong> The openings of the last year, with filters by
+                        company and sector. Each one has its details and, if provided, a PDF.</figcaption>
+                </figure>
+                <figure>
+                    <a href="assets/images/jobgate/offer-form.webp"><img src="assets/images/jobgate/offer-form.webp" width="1566" height="750" loading="lazy" alt="Form for a new job offer with status, company, contact emails, sectors and description"></a>
+                    <figcaption><strong>New offer.</strong> A short form: company, contact person, where to
+                        send CVs, up to two sectors, and the profile required.</figcaption>
+                </figure>
+                <figure>
+                    <a href="assets/images/jobgate/graduates.webp"><img src="assets/images/jobgate/graduates.webp" width="1566" height="750" loading="lazy" alt="Staff table of graduates with field of study, year, class, approval status and newsletter"></a>
+                    <figcaption><strong>Graduates, staff view.</strong> Search by field of study, year or
+                        class, and approve or suspend each account.</figcaption>
+                </figure>
+                <figure>
+                    <a href="assets/images/jobgate/companies.webp"><img src="assets/images/jobgate/companies.webp" width="1566" height="750" loading="lazy" alt="Staff table of registered companies, each with its contact person and approval status"></a>
+                    <figcaption><strong>Companies, staff view.</strong> Every registered company with its
+                        contact person and approval status.</figcaption>
+                </figure>
+            </section>
+
+            <div class="prose">
+                <h2>How it is built</h2>
+                <p>A Java web application based on Jakarta Faces and PrimeFaces. The two schools run the same
+                    software, each with its own site, name and users.</p>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Daniele Maddaluno © <span data-year>2026</span> · <span data-version>v2.0.2</span></p>
+            <p>
+                <a href="mailto:support@madx.it">support@madx.it</a> ·
+                <a href="privacy.html">Privacy</a> ·
+                <button type="button" class="linklike" data-consent-open>Cookie settings</button>
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

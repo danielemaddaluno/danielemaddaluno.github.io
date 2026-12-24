@@ -215,7 +215,7 @@
     }
 
     function fromManual(p) {
-        const links = p.links || [];
+        const links = (p.page ? [{ label: 'Learn more', url: p.page }] : []).concat(p.links || []);
         return {
             id: p.id,
             title: p.title,
@@ -268,8 +268,16 @@
         return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
+    // A page of this site, e.g. "jobgate.html" (relative, so it also works on file://).
+    const isLocalPage = (url) => /^[\w-]+\.html$/.test(url || '');
+
     function safeUrl(url) {
-        return /^https?:\/\//i.test(url || '') ? url : null;
+        return /^https?:\/\//i.test(url || '') || isLocalPage(url) ? url : null;
+    }
+
+    // Other sites open in a new tab, pages of this site in the same one.
+    function linkAttrs(href) {
+        return isLocalPage(href) ? { href } : { href, target: '_blank', rel: 'noopener' };
     }
 
     function trackData(project, linkType) {
@@ -295,9 +303,7 @@
         const title = el('h3', { class: 'title' }, [
             titleUrl
                 ? el('a', {
-                    href: titleUrl,
-                    target: '_blank',
-                    rel: 'noopener',
+                    ...linkAttrs(titleUrl),
                     text: project.title,
                     dataset: trackData(project, 'title'),
                 })
@@ -329,9 +335,7 @@
             const href = safeUrl(link.url);
             if (!href) return;
             links.append(el('a', {
-                href,
-                target: '_blank',
-                rel: 'noopener',
+                ...linkAttrs(href),
                 text: link.label,
                 dataset: trackData(project, link.label.toLowerCase()),
             }));

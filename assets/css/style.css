@@ -537,6 +537,75 @@ img {
     white-space: nowrap;
 }
 
+/* ---------- Project pages (jobgate.html) ---------- */
+
+.portals {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+}
+
+.portals a {
+    display: inline-block;
+    padding: 8px 18px;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    font-size: 1.5rem;
+    font-weight: 400;
+    text-decoration: none;
+    transition: background-color .2s, color .2s;
+}
+
+.portals a:hover {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+.shots h2 {
+    margin: 5rem 0 1rem;
+    font-size: 2rem;
+    text-align: center;
+}
+
+.shots-note {
+    max-width: 560px;
+    margin: 0 auto 3rem;
+    font-size: 1.4rem;
+    text-align: center;
+    color: var(--muted);
+}
+
+.shots figure {
+    margin: 0 0 4rem;
+}
+
+/* Each screenshot links to the full-size image: useful on small screens. */
+.shots figure a {
+    display: block;
+}
+
+.shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.shots figcaption {
+    max-width: 640px;
+    margin: 14px auto 0;
+    font-size: 1.4rem;
+    font-weight: 300;
+    line-height: 1.6;
+    text-align: center;
+}
+
 /* ---------- 404 ---------- */
 
 .lost {
