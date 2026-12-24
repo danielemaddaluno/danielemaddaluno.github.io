@@ -266,7 +266,7 @@ Current settings:
   form interactions, video. **"Page changes based on browser history events" is off**, because the
   filters change the URL hash and must not count as page views.
 - Data retention: 14 months. Google signals: off.
-- Custom dimensions (scope Event): `project`, `category`, `link_type`. A new event parameter is
+- Custom dimensions (scope Event): `project`, `category`, `link_type`, `method`. A new event parameter is
   invisible in reports until it is registered here too (type the name; GA only suggests
   parameters it has already received).
 - Key event `project_click`: created with "Create with code", no default value, counted
