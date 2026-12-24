@@ -51,7 +51,7 @@ The site must keep working **simply as HTML, CSS and JS**:
 
 Everything committed here is public **forever**: deleting a file later does not remove it from the
 history. This holds for every file: pages, `config.js`, comments, tests, docs, this file, images, and
-for commit messages and author emails too. Whoever prepares a change (assistants included) must check
+for commit messages too. Whoever prepares a change (assistants included) must check
 the whole diff first, and stop and ask the owner in case of doubt.
 
 Never commit:
@@ -71,7 +71,8 @@ git diff --cached -U0 | grep -nE '^\+.*(AIz[a]|gh[p]_|AKI[A]|PRIVATE KE[Y]|[/]Us
 
 The second command must print nothing. It only finds the obvious cases, so also read the diff and open
 **every new image at full size**: small text, browser tabs, avatars, reflections, map positions. Convert
-images without metadata. Commit with the GitHub `noreply` address, not with a personal email.
+images without metadata. The author email of the commits is the only personal email allowed to be visible
+(owner's decision, 2026-12-24); it still must not appear inside the files.
 
 If something sensitive was committed: do not push, tell the owner. If it was already pushed, a password or
 key must be changed at once, because rewriting the history does not recall the copies already made.
@@ -376,4 +377,4 @@ As of 2026-12-24:
 - **On `develop`, not released:** the JobGate, Nite and TraderBay pages with their pictures, one folder
   per project (`projects/<id>/`), the image viewer (`gallery.js`), the shorter home title,
   the LinkedIn link on the home page.
-- The footers still say `v2.0.2`: bump them for the next release.
+- The footers already say `v2.1.0`, the version of the next release.
