@@ -606,6 +606,264 @@ img {
     text-align: center;
 }
 
+/* ---------- Project pages of Nite (nite.html, nite-*.html) ---------- */
+
+.nite-facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 4rem;
+}
+
+/* Wider than the 810px text column, never wider than the window */
+.page .nite-wide {
+    width: min(1120px, 100vw - 40px);
+    margin-left: 50%;
+    transform: translateX(-50%);
+}
+
+.page figure {
+    margin: 0;
+}
+
+.page figcaption {
+    margin-top: 1.2rem;
+    font-size: 1.35rem;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--muted);
+}
+
+.page figcaption strong {
+    display: block;
+    color: var(--heading);
+}
+
+.nite-shot,
+.nite-hero img {
+    display: block;
+    height: auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.nite-shot {
+    width: 100%;
+    border-radius: 8px;
+}
+
+.nite-phones .nite-shot {
+    border-radius: 22px;
+}
+
+/* Opening picture: dashboard with the two apps in front */
+
+.page .nite-hero {
+    position: relative;
+    margin-bottom: 5rem;
+    padding: 0 9% 7%;
+}
+
+.nite-hero .screen {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.nite-hero .phone {
+    position: absolute;
+    bottom: 0;
+    width: 19%;
+    border-radius: clamp(10px, 2.2vw, 24px);
+}
+
+.nite-hero .phone.left { left: 0; }
+.nite-hero .phone.right { right: 0; }
+
+/* Galleries */
+
+.nite-gallery {
+    margin: 5rem 0;
+}
+
+.nite-gallery > h2,
+.nite-gallery > p {
+    max-width: 640px;
+    margin-inline: auto;
+}
+
+.nite-gallery > h2 {
+    margin-bottom: 1rem;
+    font-size: 2rem;
+}
+
+.nite-phones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 240px));
+    justify-content: center;
+    gap: 36px 28px;
+    margin-top: 3rem;
+}
+
+.nite-screens {
+    display: grid;
+    gap: 48px;
+    margin-top: 3rem;
+}
+
+.nite-screens.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 32px;
+}
+
+/* Steps and product list */
+
+.nite-steps {
+    margin: 0 0 2rem;
+    padding-left: 2.4rem;
+}
+
+.nite-steps li {
+    margin-bottom: 1rem;
+    padding-left: .6rem;
+}
+
+.nite-steps li::marker {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.nite-product {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: center;
+    gap: 28px;
+}
+
+.nite-thumb {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.nite-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+}
+
+.nite-thumb.pair {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px 14px 0;
+    background: linear-gradient(160deg, #15323d, #0a1114);
+}
+
+.nite-thumb.pair img {
+    width: 38%;
+    height: auto;
+    border-radius: 8px 8px 0 0;
+}
+
+.nite-thumb.logo {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(160deg, #15323d, #0a1114);
+}
+
+.nite-thumb.logo img {
+    width: 62%;
+    height: auto;
+}
+
+/* Dates stay on one line in the timeline */
+.page .prose th {
+    padding-right: 20px;
+    white-space: nowrap;
+}
+
+.nite-note {
+    max-width: 640px;
+    margin: 5rem auto 0;
+    padding-top: 2rem;
+    border-top: 1px dashed var(--border);
+    font-size: 1.35rem;
+    color: var(--muted);
+}
+
+/* Logo and links between the product pages */
+
+.nite-logo {
+    display: grid;
+    place-items: center;
+    min-height: 260px;
+    padding: 40px;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #15323d, #0a1114);
+}
+
+.nite-logo img {
+    width: min(380px, 70%);
+    height: auto;
+}
+
+.nite-more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 22px;
+    margin: 5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nite-more a {
+    text-decoration: none;
+}
+
+.nite-more a:hover {
+    text-decoration: underline;
+}
+
+.nite-more a[aria-current="page"] {
+    color: var(--heading);
+}
+
+@media (max-width: 640px) {
+    .page .nite-hero {
+        padding: 0 4% 12%;
+    }
+
+    .nite-hero .phone {
+        width: 26%;
+    }
+
+    .nite-phones {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 16px;
+    }
+
+    .nite-phones .nite-shot {
+        border-radius: 14px;
+    }
+
+    .nite-screens.two,
+    .nite-product {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nite-product {
+        gap: 16px;
+    }
+}
+
 /* ---------- 404 ---------- */
 
 .lost {

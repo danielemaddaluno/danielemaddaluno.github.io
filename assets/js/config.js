@@ -224,5 +224,17 @@ window.PORTFOLIO = {
             links: [],
             featured: true,
         },
+        {
+            id: 'nite',
+            type: 'app',
+            context: 'tech',
+            title: 'Nite',
+            description: 'Platform for clubs and event organisers to sell tickets and tables online: Android and iOS apps, a web back office and QR code check-in at the door. Developed from 2017 to 2019.',
+            tech: ['Java', 'Swift', 'Kotlin'],
+            // Discontinued: there is no live site to link. nite.html leads to the nite-*.html pages.
+            page: 'nite.html',
+            links: [],
+            date: '2019-11-09',
+        },
     ],
 };

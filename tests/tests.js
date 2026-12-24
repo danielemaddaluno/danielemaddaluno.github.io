@@ -17,7 +17,13 @@
     const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
     // Common Italian words that never appear in English text: a cheap "is this English?" check.
     const ITALIAN_RE = /\b(della|delle|degli|dello|nella|nelle|sono|questo|questa|anche|perché|però|corso di|con il|per il)\b/i;
-    const PAGES = ['index.html', 'jobgate.html', 'privacy.html', '404.html'];
+    const PAGES = [
+        'index.html', 'jobgate.html',
+        'nite.html', 'nite-android.html', 'nite-ios.html', 'nite-backend.html', 'nite-website.html', 'nite-design.html',
+        'privacy.html', '404.html',
+    ];
+    // Projects that are no longer online: their pages have no external link to track.
+    const OFFLINE_PROJECTS = ['nite'];
     const REPO_KEYS = ['type', 'context', 'title', 'description', 'tech', 'links', 'homepage', 'featured', 'hidden'];
     const PROJECT_KEYS = ['id', 'type', 'context', 'title', 'description', 'tech', 'page', 'links', 'date', 'featured'];
 
@@ -387,13 +393,22 @@
 
     test('Pages', 'project pages: in the sitemap, link home, screenshots exist with size and alt text', async () => {
         const sitemap = await fetchText('sitemap.xml');
-        for (const { id, page } of (P.projects || []).filter((p) => p.page)) {
+        // The page of each project, plus its subpages (nite.html -> nite-ios.html, ...).
+        const projectPages = (P.projects || []).filter((p) => p.page).flatMap(({ id, page }) => [
+            { id, page },
+            ...PAGES.filter((name) => name.startsWith(page.replace('.html', '-'))).map((name) => ({ id, page: name, parent: page })),
+        ]);
+        for (const { id, page, parent } of projectPages) {
             assert(sitemap.includes(`<loc>https://madx.it/${page}</loc>`), `${page}: missing from sitemap.xml`);
             const doc = await fetchPage(page);
             equal(doc.querySelector('link[rel="canonical"]').href, `https://madx.it/${page}`);
             assert(doc.querySelector('nav a[href="index.html"]'), `${page}: needs a link back to the projects`);
+            if (parent) {
+                assert(doc.querySelector(`nav a[href="${parent}"]`), `${page}: needs a link back to ${parent}`);
+                assert((await fetchPage(parent)).querySelector(`main a[href="${page}"]`), `${parent}: must link ${page}`);
+            }
             const portals = [...doc.querySelectorAll('a[data-project]')];
-            assert(portals.length, `${page}: no tracked project links`);
+            assert(portals.length || OFFLINE_PROJECTS.includes(id), `${page}: no tracked project links`);
             portals.forEach((a) => {
                 equal(a.dataset.project, id, `${page}: data-project`);
                 assert(P.types[a.dataset.category] && a.dataset.link, `${page}: ${a.textContent} analytics data`);

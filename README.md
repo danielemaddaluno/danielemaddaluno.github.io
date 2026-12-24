@@ -83,13 +83,15 @@ Then run the tests.
 
 ```
 index.html                Home page with the project list
+jobgate.html              Page of the JobGate project
+nite.html, nite-*.html    Pages of the Nite project: overview, then one per product
 privacy.html              Privacy and cookie notice
 404.html                  "Page not found" page served by GitHub Pages
 assets/css/style.css      Styles (light and dark theme)
 assets/js/config.js       Portfolio content and settings
 assets/js/main.js         Loads repositories from GitHub, renders the list and filters
 assets/js/analytics.js    Cookie banner and Google Analytics
-assets/images/            Avatar (avatar.tiff is the source) and icons
+assets/images/            Avatar (avatar.tiff is the source), icons and project screenshots
 tests/                    Browser tests (index.html, harness.js, tests.js) and run.sh
 sitemap.xml, robots.txt   For search engines
 CNAME, .nojekyll          Custom domain (madx.it) and "no Jekyll" switch for GitHub Pages
