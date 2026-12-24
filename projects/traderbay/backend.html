@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TraderBay, back end · Daniele Maddaluno</title>
+    <meta name="description" content="The back end of TraderBay: a Java client for the trading platform, the analysis of each trade tick by tick, and REST services for the team.">
+    <meta name="author" content="Daniele Maddaluno">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://madx.it/projects/traderbay/backend.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Daniele Maddaluno">
+    <meta property="og:title" content="TraderBay, back end">
+    <meta property="og:description" content="The back end of TraderBay: a Java client for the trading platform, the analysis of each trade tick by tick, and REST services for the team.">
+    <meta property="og:url" content="https://madx.it/projects/traderbay/backend.html">
+    <meta property="og:image" content="https://madx.it/assets/images/traderbay/cover.jpg">
+    <link rel="icon" href="../../assets/images/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="../../assets/js/analytics.js" defer></script>
+    <script src="../../assets/js/main.js" defer></script>
+    <script src="../../assets/js/gallery.js" defer></script>
+</head>
+<body>
+    <nav class="nav" aria-label="Main">
+        <ul>
+            <li><a href="../../index.html">Projects</a></li>
+            <li><a href="index.html">TraderBay</a></li>
+        </ul>
+    </nav>
+
+    <div class="wrapper">
+        <main class="page">
+            <h1>Back end</h1>
+            <p class="lead">From the trading platform to the numbers a supervisor needs: collect every trade, understand how it went, make it available.</p>
+            <p class="nite-facts"><span class="tag" data-context="trading">Trading</span> <span class="kind">Library</span> <span class="kind">API</span> <span class="kind">2021–2022</span></p>
+
+            <div class="prose">
+                <h2>Talking to the trading platform</h2>
+                <p>Orders and prices went through Rithmic, a platform for futures trading. Its API is a
+                    stream of binary messages (Protocol Buffers over WebSocket) and came with examples in
+                    Python: I wrote a client in Java, starting from the single bytes.</p>
+                <ul>
+                    <li><strong>Several connections at once</strong>, one for each service of the platform:
+                        prices, history, orders, profit and loss.</li>
+                    <li><strong>Questions and answers</strong> on a channel that is asynchronous by nature:
+                        the caller waits for its own reply, even when it arrives in many parts.</li>
+                    <li><strong>Three environments</strong>, test, paper trading and production, chosen by
+                        configuration.</li>
+                    <li><strong>Always on</strong>: a scheduled job checked the connection every minute and
+                        signed in again if needed, stored the new trades, and every fifteen minutes looked
+                        for new accounts to follow.</li>
+                </ul>
+
+                <h2>How good was that trade?</h2>
+                <p>The final profit says little about how a trade was managed. Two other measures say more:
+                    how far the price went <em>against</em> the trader while the position was open, and how
+                    far it went <em>in favour</em>. They are called MAE and MFE, maximum adverse and maximum
+                    favourable excursion.</p>
+            </div>
+
+            <figure class="trade-diagram">
+                    <svg viewBox="0 0 440 262" role="img" aria-labelledby="trade-title trade-desc">
+                        <title id="trade-title">A long trade with its MAE and MFE</title>
+                        <desc id="trade-desc">Bought at 4600.00, the price first falls to 4594.00, then rises to 4611.00, and the position is sold at 4607.50. MAE is 6 points, MFE is 11 points.</desc>
+                        <line class="entry" x1="30" y1="170" x2="412" y2="170"/>
+                        <line class="mae" x1="160" y1="170" x2="160" y2="227"/>
+                        <line class="mfe" x1="330" y1="170" x2="330" y2="65.5"/>
+                        <polyline class="price" points="30,182 50,173 70,170 95,186 115,177 140,212 160,227 185,198 210,187 235,150 255,160 285,110 310,84 330,65.5 350,91 365,84 380,98.75"/>
+                        <circle class="dot" cx="70" cy="170" r="4.5"/>
+                        <circle class="dot mae" cx="160" cy="227" r="4.5"/>
+                        <circle class="dot mfe" cx="330" cy="65.5" r="4.5"/>
+                        <circle class="dot" cx="380" cy="98.75" r="4.5"/>
+                        <text x="30" y="156">Buy 4600.00</text>
+                        <text x="350" y="122">Sell 4607.50</text>
+                        <text x="172" y="236"><tspan class="name">MAE</tspan> 6 points, lowest 4594.00</text>
+                        <text x="318" y="52" text-anchor="end"><tspan class="name">MFE</tspan> 11 points, highest 4611.00</text>
+                    </svg>
+                <figcaption><strong>One long trade, tick by tick</strong>The price first falls 6 points below the entry, then rises 11 above it; the trader closes at +7.50. Invented prices.</figcaption>
+            </figure>
+
+            <div class="prose">
+                <p>To compute them the back end asked the platform for every tick of the day and worked in
+                    four steps:</p>
+                <ol class="nite-steps">
+                    <li><strong>Split</strong> the executed orders of the day by account and instrument.</li>
+                    <li><strong>Separate the reversals</strong>: an order that closes a position and opens the
+                        opposite one becomes two.</li>
+                    <li><strong>Pair</strong> openings and closings, and find the lowest and the highest price
+                        between the two.</li>
+                    <li><strong>Put everything back</strong> in a single list, ready to be exported.</li>
+                </ol>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Position</th><th>MAE</th><th>MFE</th></tr></thead>
+                        <tbody>
+                            <tr><td>Long (bought first)</td><td>entry − lowest price</td><td>highest price − entry</td></tr>
+                            <tr><td>Short (sold first)</td><td>highest price − entry</td><td>entry − lowest price</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2>Services for the team</h2>
+                <p>The results were available through REST services, protected by sign-in and roles: the trades
+                    of the current day while they happened, those of any past day, with or without MAE and
+                    MFE, and the list of traders. Trades came out as CSV files, ready for a spreadsheet or for
+                    other analysis tools.</p>
+
+                <h2>Under the hood</h2>
+                <ul>
+                    <li>Java EE on WildFly, organised in Maven modules: data, business logic, REST API, web
+                        panel and the client for the platform.</li>
+                    <li>MyBatis on MariaDB; passwords protected with Argon2.</li>
+                    <li>Released in the cloud, with 14 versions in five months.</li>
+                </ul>
+            </div>
+
+            <p class="nite-note">TraderBay no longer exists: this page describes past work, it does not offer any service and it is not investment advice.</p>
+
+            <ul class="nite-more" aria-label="TraderBay pages">
+                <li><a href="index.html">Overview</a></li>
+                <li><a href="backend.html" aria-current="page">Back end</a></li>
+                <li><a href="trading-desk.html">Trading desk</a></li>
+                <li><a href="website.html">Website</a></li>
+            </ul>
+        </main>
+
+        <footer class="footer">
+            <p>Daniele Maddaluno © <span data-year>2026</span> · <span data-version>v2.1.0</span></p>
+            <p>
+                <a href="mailto:support@madx.it">support@madx.it</a> ·
+                <a href="../../privacy.html">Privacy</a> ·
+                <button type="button" class="linklike" data-consent-open>Cookie settings</button>
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

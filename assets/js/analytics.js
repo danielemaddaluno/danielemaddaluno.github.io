@@ -23,6 +23,9 @@
     const CONSENT_MAX_AGE = 180 * 24 * 60 * 60 * 1000; // ask again after ~6 months
     const COOKIE_MAX_AGE = 395 * 24 * 60 * 60; // ~13 months, in seconds
 
+    // Pages live at different depths (index.html, projects/<name>/...): start from this file, not from the page.
+    const PRIVACY_URL = new URL('../../privacy.html', document.currentScript.src).href;
+
     const isProduction = PRODUCTION_HOSTS.includes(location.hostname);
 
     window.dataLayer = window.dataLayer || [];
@@ -125,12 +128,13 @@
             </button>
             <p><strong>Cookies.</strong> This site only uses the technical storage it needs to work.
                 With your consent it also uses Google Analytics cookies to count visits and clicks.
-                <a href="privacy.html">Privacy and cookies</a></p>
+                <a data-privacy>Privacy and cookies</a></p>
             <p class="consent-status" hidden></p>
             <div class="consent-actions">
                 <button type="button" data-choice="denied">Decline</button>
                 <button type="button" data-choice="granted">Accept</button>
             </div>`;
+        root.querySelector('[data-privacy]').href = PRIVACY_URL;
         root.addEventListener('click', (event) => {
             const button = event.target.closest('button[data-choice]');
             if (!button) return;

@@ -23,6 +23,8 @@ what it relates to:
   them for one hour. If GitHub can't be reached, the site shows a saved list instead.
 - Titles, English descriptions, types, contexts and work that isn't on GitHub (for example
   websites) are set in [`assets/js/config.js`](assets/js/config.js).
+- On the project pages a click on a picture opens it at full window size, with its caption; the
+  arrows (or a swipe) go through all the pictures of the page.
 - Light and dark themes follow the visitor's system setting.
 - **GDPR-friendly by design.** Google Analytics 4 loads only after the visitor clicks *Accept*
   in a small banner in the bottom-right corner (*Decline* and the × are just as easy), and only on
@@ -57,7 +59,7 @@ They never call the GitHub API, and they check:
 - **Pages**: relative links only, `defer` scripts and no CDNs (so `file://` keeps working), the
   same footer on every page, and the sitemap, `robots.txt`, `CNAME` and `.nojekyll`.
 - **Integration**: the real home page with fake data, including filters and analytics events
-  (never sent outside `madx.it`).
+  (never sent outside `madx.it`), and the image viewer on the project pages.
 - **Privacy**: the banner stays small in the bottom-right corner, the × counts as *Decline*,
   *Accept* and *Decline* look the same, the choice is remembered, "Cookie settings" withdraws it,
   and the privacy notice lists every cookie and storage key the code uses.
@@ -83,13 +85,16 @@ Then run the tests.
 
 ```
 index.html                Home page with the project list
+projects/<name>/          Pages of a project (jobgate, nite, traderbay): index.html is the overview,
+                          the other files are its subpages
 privacy.html              Privacy and cookie notice
 404.html                  "Page not found" page served by GitHub Pages
 assets/css/style.css      Styles (light and dark theme)
 assets/js/config.js       Portfolio content and settings
 assets/js/main.js         Loads repositories from GitHub, renders the list and filters
+assets/js/gallery.js      Image viewer of the project pages
 assets/js/analytics.js    Cookie banner and Google Analytics
-assets/images/            Avatar (avatar.tiff is the source) and icons
+assets/images/            Avatar (avatar.tiff is the source), icons and project screenshots
 tests/                    Browser tests (index.html, harness.js, tests.js) and run.sh
 sitemap.xml, robots.txt   For search engines
 CNAME, .nojekyll          Custom domain (madx.it) and "no Jekyll" switch for GitHub Pages
