@@ -266,7 +266,7 @@ Current settings:
   form interactions, video. **"Page changes based on browser history events" is off**, because the
   filters change the URL hash and must not count as page views.
 - Data retention: 14 months. Google signals: off.
-- Custom dimensions (scope Event): `project`, `category`, `link_type`. A new event parameter is
+- Custom dimensions (scope Event): `project`, `category`, `link_type`, `method`. A new event parameter is
   invisible in reports until it is registered here too (type the name; GA only suggests
   parameters it has already received).
 - Key event `project_click`: created with "Create with code", no default value, counted
@@ -375,7 +375,8 @@ Then update the **Status** section below.
 
 As of 2026-12-24:
 
-- **Latest release: 2.1.1.** Fixes only: consent choices apply to all the open tabs, a malformed address
+- **Latest release: 2.1.2.** Only this file and the version number changed.
+- 2.1.1 brought fixes only: consent choices apply to all the open tabs, a malformed address
   (`/#%`) no longer breaks the filters, lighter greys brought to a readable contrast, `run.sh` answers only
   to this computer unless asked otherwise.
 - 2.1.0 brought the JobGate, Nite and TraderBay pages, the image viewer and the LinkedIn link.
