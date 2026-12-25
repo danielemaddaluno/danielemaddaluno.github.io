@@ -62,6 +62,7 @@
 html {
     font-size: 62.5%;
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 72px; /* what one jumps to stays clear of the bar */
 }
 
 body {
@@ -152,13 +153,18 @@ img {
 
 /* ---------- Separator with the Indigo square marker ---------- */
 
-.list,
+.filters,
 .footer {
-    position: relative;
-    border-top: 1px solid var(--border);
+    border: solid var(--border);
+    border-width: 0 0 1px;
 }
 
-.list::before,
+.footer {
+    position: relative;
+    border-width: 1px 0 0;
+}
+
+.filters::after,
 .footer::before {
     content: "";
     position: absolute;
@@ -173,11 +179,16 @@ img {
     box-shadow: 0 0 0 5px var(--bg);
 }
 
+.filters::after {
+    top: auto;
+    bottom: -5px;
+}
+
 /* ---------- Home header ---------- */
 
 .header-home {
     margin: 0 auto;
-    padding-top: 125px;
+    padding-top: 72px;
     text-align: center;
 }
 
@@ -225,8 +236,8 @@ img {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     color: var(--strong);
     transition: color .2s ease-in-out;
 }
@@ -243,33 +254,48 @@ img {
 /* ---------- Navigation ---------- */
 
 .filters ul,
-.nav ul {
-    margin: 0;
+.bar-pages ul {
+    display: flex;
+    width: max-content;
+    margin: 0 auto;
     padding: 0;
     list-style: none;
 }
 
-.filters li,
-.nav li {
-    display: inline-block;
+/* When they do not fit (phones) both scroll sideways, fading out at the edges */
+.filters ul,
+.bar-pages {
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-.nav a {
-    display: inline-block;
-    font-weight: 300;
-    text-decoration: none;
+.filters ul::-webkit-scrollbar,
+.bar-pages::-webkit-scrollbar {
+    display: none;
 }
 
-/* Project filters: same look as the old Indigo home navigation */
+/* Project filters: same look as the old Indigo home navigation, always in view above the list */
 .filters {
-    min-height: 52px; /* keeps the layout still while the list loads */
-    margin-top: 40px;
-    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    min-height: 60px; /* keeps the layout still while the list loads */
+    margin-top: 24px;
+    background: var(--bg);
+}
+
+.filters ul {
+    max-width: 100%;
+}
+
+.filters li {
+    flex: none;
 }
 
 .filters button {
     position: relative;
-    padding: 7px 15px;
+    height: 59px;
+    padding: 0 15px;
     border: 0;
     background: none;
     font: 300 2rem/1.5 var(--font-sans);
@@ -290,7 +316,7 @@ img {
     content: "";
     position: absolute;
     right: 15px;
-    bottom: 2px;
+    bottom: 12px;
     left: 15px;
     height: 1px;
     background: currentColor;
@@ -303,30 +329,186 @@ img {
     color: var(--muted);
 }
 
-.nav {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 0 13px;
+/* Buttons inside a scrolling row: the frame of the keyboard focus must not be cut */
+.filters button:focus-visible,
+.bar-pages a:focus-visible {
+    outline-offset: -4px;
 }
 
-.nav a {
-    padding: 20px 10px;
+/* Bar of the inner pages (layout.js): way back, pages of the project, home. Always in view. */
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding-inline: max(20px, calc(50% - 560px)); /* as wide as the pictures */
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
     font-size: 1.5rem;
 }
 
-.nav a[aria-current="page"] {
+.bar a {
+    display: flex;
+    align-items: center;
+    height: 55px;
+    font-weight: 400;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color .2s ease-in-out;
+}
+
+.bar-back {
+    flex: none;
+}
+
+.bar-back::before {
+    content: "←";
+    content: "←" / "";
+    margin-right: 7px;
+}
+
+.bar-back:hover,
+.bar .bar-home:hover {
+    color: var(--strong);
+}
+
+/* Thin line between the way back and the pages */
+.bar-back:has(+ .bar-pages)::after {
+    content: "";
+    width: 1px;
+    height: 22px;
+    margin-left: 16px;
+    background: var(--border);
+}
+
+.bar-pages {
+    position: relative;
+    flex: 0 1 auto;
+    min-width: 0;
+    -webkit-mask: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 28px), transparent);
+    mask: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 28px), transparent);
+}
+
+.bar-pages ul {
+    padding: 0 28px 0 6px;
+}
+
+.bar-pages li {
+    line-height: inherit;
+}
+
+.bar-pages a {
+    position: relative;
+    padding: 0 11px;
+    color: var(--text);
+}
+
+.bar-pages a:hover {
+    color: var(--accent);
+}
+
+/* The first one is the project itself */
+.bar-pages li:first-child a {
+    font-weight: 500;
     color: var(--heading);
 }
 
-.nav a:hover {
-    color: var(--text);
+.bar-pages li a[aria-current="page"] {
+    color: var(--accent);
+}
+
+.bar-pages a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    right: 11px;
+    bottom: 0;
+    left: 11px;
+    height: 2px;
+    background: currentColor;
+}
+
+.bar .bar-home {
+    flex: none;
+    gap: 9px;
+    margin-left: auto;
+    padding-left: 16px;
+    color: var(--heading);
+}
+
+.bar-home img {
+    border-radius: 50%;
+}
+
+.skip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    padding: 14px 20px;
+    background: var(--bg);
+}
+
+.skip:not(:focus) {
+    transform: translateY(-110%);
+}
+
+/* Previous and next page, at the end of each page of a project (layout.js) */
+.pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 5rem;
+}
+
+.pager a {
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 1.7rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--heading);
+    text-decoration: none;
+    transition: border-color .2s, color .2s;
+}
+
+.pager a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.pager span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 1.3rem;
+    font-weight: 300;
+    color: var(--muted);
+}
+
+.pager-next {
+    text-align: right;
+}
+
+.pager-previous span::before {
+    content: "← ";
+    content: "← " / "";
+}
+
+.pager-next span::after {
+    content: " →";
+    content: " →" / "";
 }
 
 /* ---------- Inner pages ---------- */
 
 .page {
-    margin-top: 125px;
+    margin-top: 56px;
+}
+
+.page:focus {
+    outline: none;
 }
 
 .page > h1 {
@@ -344,8 +526,11 @@ img {
 /* ---------- Project lists ---------- */
 
 .list {
-    margin-top: 30px;
-    padding-top: 30px;
+    padding-top: 20px;
+}
+
+.list [data-projects] {
+    scroll-margin-top: 80px;
 }
 
 .item {
@@ -356,6 +541,20 @@ img {
 
 .item[hidden] {
     display: none;
+}
+
+/* The project one comes back from */
+.item.found {
+    border-radius: 8px;
+    animation: found 2.4s ease-out;
+}
+
+@keyframes found {
+    0%,
+    40% {
+        background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+        box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 7%, var(--bg));
+    }
 }
 
 /* Labels above each project title: colored context tag + neutral type */
@@ -474,6 +673,12 @@ img {
 
 .meta a:hover {
     text-decoration: underline;
+}
+
+/* Pages of this site (the others open in a new tab) */
+.meta .links a:not([target])::after {
+    content: " →";
+    content: " →" / "";
 }
 
 .status,
@@ -814,7 +1019,7 @@ img {
     color: var(--muted);
 }
 
-/* Logo and links between the product pages */
+/* Logo */
 
 .nite-logo {
     display: grid;
@@ -828,28 +1033,6 @@ img {
 .nite-logo img {
     width: min(380px, 70%);
     height: auto;
-}
-
-.nite-more {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px 22px;
-    margin: 5rem 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.nite-more a {
-    text-decoration: none;
-}
-
-.nite-more a:hover {
-    text-decoration: underline;
-}
-
-.nite-more a[aria-current="page"] {
-    color: var(--heading);
 }
 
 @media (max-width: 640px) {
@@ -1268,6 +1451,7 @@ html:has(.gallery[open]) {
 
 @media (prefers-reduced-motion: reduce) {
     .animated,
+    .item.found,
     .consent,
     .gallery[open] {
         animation: none;
@@ -1280,9 +1464,16 @@ html:has(.gallery[open]) {
 
 /* ---------- Small screens ---------- */
 
+/* The name leaves its room to the pages of the project; it is in the footer too */
+@media (max-width: 960px) {
+    .bar-pages + .bar-home {
+        display: none;
+    }
+}
+
 @media (max-width: 640px) {
     .header-home {
-        padding-top: 60px;
+        padding-top: 44px;
     }
 
     .header-home .title {
@@ -1294,28 +1485,31 @@ html:has(.gallery[open]) {
         font-size: 1.6rem;
     }
 
+    .filters {
+        margin-inline: -20px; /* up to the edges of the window */
+    }
+
     .filters button {
-        padding: 7px 9px;
-        font-size: 1.8rem;
+        padding: 0 7px;
+        font-size: 1.6rem;
     }
 
     .filters button[aria-pressed="true"]::after {
-        right: 9px;
-        left: 9px;
+        right: 7px;
+        left: 7px;
     }
 
-    .nav {
-        position: static;
-        padding: 0;
-        text-align: center;
-    }
-
-    .nav a {
-        padding: 16px 8px;
+    /* Better all the filters on one line than their numbers */
+    .filters .count {
+        display: none;
     }
 
     .page {
-        margin-top: 30px;
+        margin-top: 36px;
+    }
+
+    .pager a {
+        padding: 14px 16px;
     }
 
     .item {

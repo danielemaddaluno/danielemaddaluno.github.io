@@ -6,6 +6,13 @@
  * files is blocked.
  */
 window.PORTFOLIO = {
+    // What the bar and the footer of every page say (drawn by layout.js).
+    site: {
+        version: '2.1.2', // the only place to change for a release
+        author: 'Daniele Maddaluno',
+        email: 'support@madx.it',
+    },
+
     github: {
         // Every public, non-fork repository of these accounts is listed automatically.
         accounts: ['madxit'],
@@ -210,6 +217,9 @@ window.PORTFOLIO = {
     //   id, type, context, title, description, tech: [..], links: [{label, url}],
     //   page: 'projects/<id>/index.html' (optional): a page of this site that presents the project;
     //   the title and a "Learn more" link open it, before any other link,
+    //   pages: [{file, title}]: its subpages in the same folder, in reading order (bar and next page),
+    //   sites: [{label, url}] (optional): where it is online, as buttons wherever a page has [data-sites],
+    //   note: the note at the end of its pages, wherever a page has [data-note],
     //   date: 'YYYY-MM-DD' (optional), featured: true (optional).
     projects: [
         {
@@ -219,8 +229,18 @@ window.PORTFOLIO = {
             title: 'JobGate',
             description: 'Job portal of a school: approved companies publish job offers, students see the ones for their specialisation and decide whether to apply. Their data are never passed to companies. Running for two technical schools in Prato, Italy.',
             tech: ['Java', 'Jakarta Faces', 'PrimeFaces'],
-            // The links to the two school portals are on every page of projects/jobgate/.
             page: 'projects/jobgate/index.html',
+            pages: [
+                { file: 'access.html', title: 'Access' },
+                { file: 'students.html', title: 'Students' },
+                { file: 'companies.html', title: 'Companies' },
+                { file: 'staff.html', title: 'School staff' },
+            ],
+            sites: [
+                { label: 'ITS Tullio Buzzi', url: 'https://jobgate.tulliobuzzi.edu.it/' },
+                { label: 'IIS Paolo Dagomari', url: 'https://jobgatedagomari.it/' },
+            ],
+            note: 'These screenshots were taken in December 2026 by running the same version of JobGate on a local machine. The school, people, companies, job offers and contacts are invented, and so are the avatars.',
             links: [],
             featured: true,
         },
@@ -233,6 +253,12 @@ window.PORTFOLIO = {
             tech: ['TypeScript', 'Three.js', 'WebSocket'],
             // No external links: everything is on the pages of this site.
             page: 'projects/vocabia/index.html',
+            pages: [
+                { file: 'play.html', title: 'The three modes' },
+                { file: 'places.html', title: 'The places' },
+                { file: 'technology.html', title: 'How it is built' },
+            ],
+            note: 'These pictures and videos were made in December 2026 by running Vocabia on a local machine. The players, their nicknames and their points are invented, and the opponents in the match are bots. The videos have no sound and some are shortened.',
             links: [],
             date: '2026-12-23',
         },
@@ -245,6 +271,12 @@ window.PORTFOLIO = {
             tech: ['TypeScript', 'React', 'MySQL'],
             // No external links: everything is on the pages of this site.
             page: 'projects/chinastic/index.html',
+            pages: [
+                { file: 'watch-and-read.html', title: 'Videos and stories' },
+                { file: 'characters.html', title: 'Characters' },
+                { file: 'words.html', title: 'Words' },
+            ],
+            note: 'These pictures and videos were made in December 2026 by running Chinastic on a local machine. The learner, the progress, the videos in the library and their covers are invented; the videos on this page have no sound.',
             links: [],
             date: '2026-12-23',
         },
@@ -257,6 +289,14 @@ window.PORTFOLIO = {
             tech: ['Java', 'Swift', 'Kotlin'],
             // Discontinued: there is no live site to link.
             page: 'projects/nite/index.html',
+            pages: [
+                { file: 'android.html', title: 'Android app' },
+                { file: 'ios.html', title: 'iOS app' },
+                { file: 'backend.html', title: 'Back end' },
+                { file: 'website.html', title: 'Website' },
+                { file: 'design.html', title: 'Design' },
+            ],
+            note: 'These screenshots were taken in 2026 by running the original code on a local machine. Users, venues, events and sales figures are invented, and payments were simulated.',
             links: [],
             date: '2019-11-09',
         },
@@ -269,6 +309,12 @@ window.PORTFOLIO = {
             tech: ['Java', 'WebSocket', 'PrimeFaces'],
             // Discontinued: there is no live site to link.
             page: 'projects/traderbay/index.html',
+            pages: [
+                { file: 'backend.html', title: 'Back end' },
+                { file: 'trading-desk.html', title: 'Trading desk' },
+                { file: 'website.html', title: 'Website' },
+            ],
+            note: 'TraderBay no longer exists: this page describes past work, it does not offer any service and it is not investment advice.',
             links: [],
             date: '2022-01-17',
         },

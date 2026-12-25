@@ -20,15 +20,13 @@
     <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
     <link rel="stylesheet" href="../../assets/css/style.css">
     <script src="../../assets/js/analytics.js" defer></script>
+    <script src="../../assets/js/config.js" defer></script>
+    <script src="../../assets/js/layout.js" defer></script>
     <script src="../../assets/js/main.js" defer></script>
     <script src="../../assets/js/gallery.js" defer></script>
 </head>
 <body>
-    <nav class="nav" aria-label="Main">
-        <ul>
-            <li><a href="../../index.html">Projects</a></li>
-        </ul>
-    </nav>
+    <header class="bar" data-bar><a class="bar-back" href="../../index.html">Projects</a></header>
 
     <div class="wrapper">
         <main class="page">
@@ -137,26 +135,10 @@
                 </div>
             </div>
 
-            <p class="nite-note">These screenshots were taken in 2026 by running the original code on a local machine. Users, venues, events and sales figures are invented, and payments were simulated.</p>
-
-            <ul class="nite-more" aria-label="Nite pages">
-                <li><a href="index.html" aria-current="page">Overview</a></li>
-                <li><a href="android.html">Android app</a></li>
-                <li><a href="ios.html">iOS app</a></li>
-                <li><a href="backend.html">Back end</a></li>
-                <li><a href="website.html">Website</a></li>
-                <li><a href="design.html">Design</a></li>
-            </ul>
+            <p class="nite-note"><span data-note></span></p>
         </main>
 
-        <footer class="footer">
-            <p>Daniele Maddaluno © <span data-year>2026</span> · <span data-version>v2.1.2</span></p>
-            <p>
-                <a href="mailto:support@madx.it">support@madx.it</a> ·
-                <a href="../../privacy.html">Privacy</a> ·
-                <button type="button" class="linklike" data-consent-open>Cookie settings</button>
-            </p>
-        </footer>
+        <footer class="footer" data-footer><p><a href="../../privacy.html">Privacy</a></p></footer>
     </div>
 </body>
 </html>

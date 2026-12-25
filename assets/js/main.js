@@ -5,7 +5,8 @@
  * [data-projects] receives the list. Each project shows a colored context tag
  * (Tech, Education, Trading) and a type label (App, Tool, Library, ...).
  * [data-filters] receives one filter button per type that has projects.
- * The active filter is mirrored in the URL hash (#courses) so it can be linked.
+ * The active filter is mirrored in the URL hash (#courses) so it can be linked; #<project id>
+ * opens the list at that project, which is where the project pages lead back to.
  */
 (() => {
     'use strict';
@@ -342,7 +343,7 @@
         });
         if (links.childElementCount) meta.append(links);
 
-        return el('article', { class: 'item', dataset: { type: project.type } }, [
+        return el('article', { class: 'item', id: project.id, dataset: { type: project.type } }, [
             head,
             title,
             project.description ? el('p', { class: 'desc', text: project.description }) : null,
@@ -401,6 +402,20 @@
         });
     }
 
+    // Coming back from a project: show it in the list, instead of starting again from the top.
+    function reveal(list, hash = location.hash) {
+        const item = [...list.querySelectorAll('.item')].find((node) => `#${node.id}` === hash);
+        if (!item) return;
+        item.scrollIntoView({ block: 'center', behavior: 'instant' });
+        item.classList.add('found');
+        try {
+            // From here on the browser remembers the position by itself, also after a reload.
+            history.replaceState(null, '', location.pathname + location.search);
+        } catch {
+            // Some file:// contexts refuse history updates: the address keeps the name of the project.
+        }
+    }
+
     function renderFilters(container, counts, total) {
         const button = (id, label, count, description) => el('button', {
             type: 'button',
@@ -434,6 +449,7 @@
         if (!filters) return;
         renderFilters(filters, counts, projects.length);
         applyFilter(list, filters, filterFromHash(counts));
+        reveal(list);
 
         filters.addEventListener('click', (event) => {
             const button = event.target.closest('button[data-filter]');
@@ -446,12 +462,17 @@
                 // Some file:// contexts refuse history updates; filtering still works.
             }
             applyFilter(list, filters, active);
+            // The filters stay in view while the list scrolls: a new choice starts from its first project.
+            if (list.getBoundingClientRect().top < filters.offsetHeight) list.scrollIntoView({ behavior: 'instant' });
             if (typeof window.madxTrack === 'function') {
                 window.madxTrack('project_filter', { category: active });
             }
         });
 
-        window.addEventListener('hashchange', () => applyFilter(list, filters, filterFromHash(counts)));
+        window.addEventListener('hashchange', () => {
+            applyFilter(list, filters, filterFromHash(counts));
+            reveal(list);
+        });
     }
 
     // ---------- Wiring ----------
@@ -475,10 +496,6 @@
         if (contact) {
             window.madxTrack('contact_click', { method: contact.dataset.contact || 'email' });
         }
-    });
-
-    document.querySelectorAll('[data-year]').forEach((node) => {
-        node.textContent = String(new Date().getFullYear());
     });
 
     const list = document.querySelector('[data-projects]');

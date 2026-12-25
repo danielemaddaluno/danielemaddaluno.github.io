@@ -20,16 +20,13 @@
     <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
     <link rel="stylesheet" href="../../assets/css/style.css">
     <script src="../../assets/js/analytics.js" defer></script>
+    <script src="../../assets/js/config.js" defer></script>
+    <script src="../../assets/js/layout.js" defer></script>
     <script src="../../assets/js/main.js" defer></script>
     <script src="../../assets/js/gallery.js" defer></script>
 </head>
 <body>
-    <nav class="nav" aria-label="Main">
-        <ul>
-            <li><a href="../../index.html">Projects</a></li>
-            <li><a href="index.html">Chinastic</a></li>
-        </ul>
-    </nav>
+    <header class="bar" data-bar><a class="bar-back" href="../../index.html">Projects</a></header>
 
     <div class="wrapper">
         <main class="page">
@@ -94,26 +91,10 @@
                 </div>
             </section>
 
-            <p class="nite-note">These pictures and videos were made in December 2026 by running
-                Chinastic on a local machine. The learner, the progress, the videos in the library
-                and their covers are invented; the videos on this page have no sound.</p>
-
-            <ul class="nite-more" aria-label="Chinastic pages">
-                <li><a href="index.html">Overview</a></li>
-                <li><a href="watch-and-read.html" aria-current="page">Videos and stories</a></li>
-                <li><a href="characters.html">Characters</a></li>
-                <li><a href="words.html">Words</a></li>
-            </ul>
+            <p class="nite-note"><span data-note></span></p>
         </main>
 
-        <footer class="footer">
-            <p>Daniele Maddaluno © <span data-year>2026</span> · <span data-version>v2.1.2</span></p>
-            <p>
-                <a href="mailto:support@madx.it">support@madx.it</a> ·
-                <a href="../../privacy.html">Privacy</a> ·
-                <button type="button" class="linklike" data-consent-open>Cookie settings</button>
-            </p>
-        </footer>
+        <footer class="footer" data-footer><p><a href="../../privacy.html">Privacy</a></p></footer>
     </div>
 </body>
 </html>

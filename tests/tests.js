@@ -12,6 +12,7 @@
     const { test, assert, equal, waitFor } = window.T;
     const P = window.PORTFOLIO;
     const Core = window.PortfolioCore;
+    const Layout = window.PortfolioLayout;
 
     const ALLOWED_EMAILS = ['support@madx.it'];
     const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
@@ -32,10 +33,8 @@
     const fromRoot = (page, url) => new URL(url, `https://madx.it/${page}`).href.replace('https://madx.it/', '');
     // The public address of a page: folders are served without "index.html".
     const publicUrl = (page) => `https://madx.it/${page.replace(/(^|\/)index\.html$/, '$1')}`;
-    // Projects without external links: their pages have none to track.
-    const OFFLINE_PROJECTS = ['vocabia', 'chinastic', 'nite', 'traderbay'];
     const REPO_KEYS = ['type', 'context', 'title', 'description', 'tech', 'links', 'homepage', 'featured', 'hidden'];
-    const PROJECT_KEYS = ['id', 'type', 'context', 'title', 'description', 'tech', 'page', 'links', 'date', 'featured'];
+    const PROJECT_KEYS = ['id', 'type', 'context', 'title', 'description', 'tech', 'page', 'pages', 'sites', 'note', 'links', 'date', 'featured'];
 
     const fakeRepo = (fields) => ({
         name: 'zz-test',
@@ -75,9 +74,15 @@
 
     // ---------------------------------------------------------------- Config
 
-    test('Config', 'config.js and main.js are loaded', () => {
+    test('Config', 'config.js, layout.js and main.js are loaded', () => {
         assert(P, 'window.PORTFOLIO is missing');
+        assert(Layout, 'window.PortfolioLayout is missing');
         assert(Core, 'window.PortfolioCore is missing');
+    });
+
+    test('Config', 'site: version as X.Y.Z, author and contact', () => {
+        assert(/^\d+\.\d+\.\d+$/.test(P.site.version), `site.version "${P.site.version}" must be X.Y.Z`);
+        equal([P.site.author, P.site.email], ['Daniele Maddaluno', 'support@madx.it']);
     });
 
     test('Config', 'types are complete and have unique, URL-safe filter links', () => {
@@ -153,7 +158,17 @@
             if (project.page) {
                 equal(project.page, `projects/${project.id}/index.html`, `${where}: page`);
                 assert(PAGES.includes(project.page), `${where}: page "${project.page}" is not in PAGES`);
+                assert(project.note, `${where}: a project with pages needs a note`);
+                const folder = `projects/${project.id}/`;
+                equal([project.page, ...(project.pages || []).map(({ file }) => folder + file)].sort(),
+                    PAGES.filter((name) => name.startsWith(folder)).sort(), `${where}: pages must list every file of ${folder}`);
+                (project.pages || []).forEach(({ file, title }) => assert(title, `${where}: ${file} needs a title`));
             }
+            if (project.sites) {
+                assert(project.page, `${where}: sites are shown on its pages`);
+                checkLinks(where, project.sites);
+            }
+            assert(!Object.keys(P.types).some((id) => Core.slugOf(id) === project.id), `${where}: id is also the link of a filter`);
             if (project.date) assert(!Number.isNaN(Date.parse(project.date)), `${where}: date must be YYYY-MM-DD`);
         });
     });
@@ -373,7 +388,8 @@
             assert(doc.title.trim(), `${page}: missing <title>`);
             assert(doc.querySelector('meta[name="viewport"]'), `${page}: missing viewport meta`);
             assert(doc.querySelector(`link[rel="stylesheet"][href="${toRoot(page)}assets/css/style.css"]`), `${page}: missing style.css`);
-            assert(doc.querySelector(`script[src="${toRoot(page)}assets/js/analytics.js"]`), `${page}: missing analytics.js`);
+            equal([...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src').replace(`${toRoot(page)}assets/js/`, '')).slice(0, 3),
+                ['analytics.js', 'config.js', 'layout.js'], `${page}: first scripts`);
 
             doc.querySelectorAll('script[src]').forEach((s) => {
                 const src = s.getAttribute('src');
@@ -412,7 +428,7 @@
         assert(doc.querySelector('[data-projects]'), 'missing [data-projects]');
         assert(doc.querySelector('[data-filters]'), 'missing [data-filters]');
         const scripts = [...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
-        equal(scripts, ['assets/js/analytics.js', 'assets/js/config.js', 'assets/js/main.js']);
+        equal(scripts, ['analytics', 'config', 'layout', 'main'].map((name) => `assets/js/${name}.js`));
         equal(doc.querySelector('link[rel="canonical"]').href, 'https://madx.it/');
         equal(doc.title, 'Daniele Maddaluno', 'the home title is only the name');
         equal(doc.querySelector('meta[property="og:title"]').content, doc.title, 'og:title');
@@ -465,18 +481,10 @@
             const doc = await fetchPage(page);
             equal(doc.querySelector('link[rel="canonical"]').href, publicUrl(page));
             equal(doc.querySelector('meta[property="og:url"]').content, publicUrl(page), `${page}: og:url`);
-            assert(doc.querySelector('nav a[href="../../index.html"]'), `${page}: needs a link back to the projects`);
-            if (parent) {
-                assert(doc.querySelector('nav a[href="index.html"]'), `${page}: needs a link back to ${parent}`);
-                assert((await fetchPage(parent)).querySelector(`main a[href="${page.split('/').pop()}"]`), `${parent}: must link ${page}`);
-            }
-            const portals = [...doc.querySelectorAll('a[data-project]')];
-            assert(portals.length || OFFLINE_PROJECTS.includes(id), `${page}: no tracked project links`);
-            portals.forEach((a) => {
-                equal(a.dataset.project, id, `${page}: data-project`);
-                assert(P.types[a.dataset.category] && a.dataset.link, `${page}: ${a.textContent} analytics data`);
-                assert(/^https:\/\//.test(a.getAttribute('href')), `${page}: ${a.textContent} must be https`);
-            });
+            if (parent) assert((await fetchPage(parent)).querySelector(`main a[href="${page.split('/').pop()}"]`), `${parent}: must link ${page}`);
+            const { sites } = P.projects.find((project) => project.id === id);
+            equal(doc.querySelectorAll('[data-sites]').length, sites ? 1 : 0, `${page}: place for the links to the live sites`);
+            assert(doc.querySelector('.nite-note').textContent.trim() || doc.querySelector('.nite-note [data-note]'), `${page}: needs a note`);
             for (const img of doc.querySelectorAll('main img')) {
                 const src = img.getAttribute('src');
                 assert(img.alt.trim(), `${page}: ${src} needs alt text`);
@@ -488,18 +496,75 @@
         }
     }, { http: true });
 
-    test('Pages', 'the footer is identical on every page', async () => {
-        const footers = [];
+    test('Pages', 'the common parts are written once: pages only hold their places, with a link that works without JavaScript', async () => {
         for (const page of PAGES) {
-            const footer = (await fetchPage(page)).querySelector('footer.footer');
-            assert(footer, `${page}: missing footer`);
-            assert(footer.querySelector('[data-consent-open]'), `${page}: footer needs the Cookie settings button`);
-            const version = footer.querySelector('[data-version]');
-            assert(version && /^v\d+\.\d+\.\d+$/.test(version.textContent), `${page}: footer needs the version as vX.Y.Z`);
-            // The same markup, except for the path to the root of the site.
-            footers.push(footer.innerHTML.replace(/\s+/g, ' ').trim().replaceAll(`href="${toRoot(page)}`, 'href="'));
+            const doc = await fetchPage(page);
+            const only = (selector, href, text) => {
+                const place = doc.querySelector(selector);
+                assert(place, `${page}: missing ${selector}`);
+                equal([...place.querySelectorAll('*')].filter((n) => n.tagName !== 'P').map((n) => [n.tagName, n.getAttribute('href'), n.textContent]),
+                    [['A', toRoot(page) + href, text]], `${page}: ${selector} is filled by layout.js`);
+            };
+            only('footer.footer[data-footer]', 'privacy.html', 'Privacy');
+            if (page === 'index.html' || page === '404.html') assert(!doc.querySelector('[data-bar]'), `${page}: no bar here`);
+            else only('body > header.bar[data-bar]', 'index.html', 'Projects');
         }
-        footers.forEach((f, i) => equal(f, footers[0], `${PAGES[i]} footer differs from index.html`));
+    }, { http: true });
+
+    test('Layout', 'every address of a page is recognised: with or without index.html, .html, #place', () => {
+        const paths = (list) => list.map((path) => Layout.pathOf(Layout.urlOf(path)));
+        equal(paths(['', 'index.html', 'index.html#apps', '?x=1']), Array(4).fill('index.html'));
+        equal(paths(['projects/nite/', 'projects/nite/index.html#main']), Array(2).fill('projects/nite/index.html'));
+        equal(paths(['projects/nite/ios', 'projects/nite/ios.html']), Array(2).fill('projects/nite/ios.html'));
+        equal(Layout.pathOf('https://example.org/projects/nite/ios.html'), null);
+    });
+
+    test('Layout', 'previous and next lead through every page of every project, and back to the list at both ends', () => {
+        const withPages = P.projects.filter((p) => p.page);
+        const all = withPages.flatMap((p) => Layout.pagesOf(p).map((page) => page.path));
+        equal([...all].sort(), PAGES.filter((page) => page.startsWith('projects/')).sort(), 'pages of the projects');
+        const walked = [all[0]];
+        while (Layout.neighbours(walked.at(-1)).next.path in Object.fromEntries(all.map((p) => [p, 1])) && walked.length <= all.length) {
+            walked.push(Layout.neighbours(walked.at(-1)).next.path);
+        }
+        equal(walked, all, 'Next goes through all of them, in order');
+        equal(Layout.neighbours(all.at(-1)).next.path, `index.html#${withPages.at(-1).id}`);
+        withPages.forEach((project) => {
+            const pages = Layout.pagesOf(project).map((page) => page.path);
+            equal(Layout.neighbours(pages[0]).previous.path, `index.html#${project.id}`, `${project.id}: from the overview back to the list`);
+            pages.slice(1).forEach((page, i) => equal(Layout.neighbours(page).previous.path, pages[i], `${page}: previous`));
+        });
+    });
+
+    test('Layout', 'every page gets bar, links to the other pages, sites, note and footer', async () => {
+        for (const page of PAGES) {
+            const doc = await fetchPage(page);
+            Layout.fill(doc, page);
+            const project = Layout.projectOf(page);
+            const hrefs = (selector) => [...doc.querySelectorAll(selector)].map((a) => a.getAttribute('href'));
+            const text = (selector) => doc.querySelector(selector).textContent;
+
+            equal(text('footer [data-version]'), `v${P.site.version}`, `${page}: version`);
+            equal(hrefs('footer a'), [Layout.urlOf('index.html'), 'mailto:support@madx.it', Layout.urlOf('privacy.html')], `${page}: footer`);
+            assert(doc.querySelector('footer button[data-consent-open]'), `${page}: footer needs the Cookie settings button`);
+            if (doc.querySelector('[data-bar]')) {
+                equal(hrefs('.bar-back'), [Layout.urlOf(`index.html${project ? `#${project.id}` : ''}`)], `${page}: way back`);
+                equal(hrefs('.bar-home'), [Layout.urlOf('index.html')], `${page}: home`);
+                equal(hrefs('.skip'), ['#main'], `${page}: skip link`);
+                assert(doc.querySelector('main#main'), `${page}: where the skip link leads`);
+            }
+            if (!project) continue;
+            equal(hrefs('.bar-pages a'), Layout.pagesOf(project).map((p) => Layout.urlOf(p.path)), `${page}: pages in the bar`);
+            equal(hrefs('.bar-pages [aria-current="page"]'), [Layout.urlOf(page)], `${page}: current page`);
+            equal(doc.querySelectorAll('main > .pager:last-child a').length, 2, `${page}: previous and next`);
+            doc.querySelectorAll('[data-note]').forEach((note) => equal(note.textContent, project.note, `${page}: note`));
+            equal(hrefs('[data-sites] a'), (project.sites || []).map((site) => site.url), `${page}: live sites`);
+            doc.querySelectorAll('[data-sites] a').forEach((a) => {
+                equal([a.dataset.project, a.dataset.category, a.target, a.rel], [project.id, project.type, '_blank', 'noopener'], `${page}: ${a.textContent}`);
+                assert(a.dataset.link, `${page}: ${a.textContent} analytics data`);
+            });
+            assert(!ITALIAN_RE.test(project.note), `${project.id}: note looks Italian`);
+        }
     }, { http: true });
 
     test('Pages', 'GitHub Pages files: sitemap pages exist, robots, CNAME, .nojekyll', async () => {
@@ -552,7 +617,7 @@
     }, { http: true });
 
     test('Pages', 'no personal email addresses in pages and scripts', async () => {
-        const files = PAGES.concat(['assets/js/config.js', 'assets/js/main.js', 'assets/js/analytics.js', 'assets/js/gallery.js', 'README.md', 'CLAUDE.md']);
+        const files = PAGES.concat(['assets/js/config.js', 'assets/js/layout.js', 'assets/js/main.js', 'assets/js/analytics.js', 'assets/js/gallery.js', 'README.md', 'CLAUDE.md']);
         for (const file of files) {
             const found = (await fetchText(file)).match(EMAIL_RE) || [];
             const extra = found.filter((e) => !ALLOWED_EMAILS.includes(e.toLowerCase()));
@@ -643,6 +708,25 @@
         await withSite({ hash: `#${Core.slugOf('course')}`, consent: 'denied' }, async ({ doc }) => {
             equal(visibleTitles(doc), ['Zz course']);
             equal(doc.querySelector('button[data-filter="course"]').getAttribute('aria-pressed'), 'true');
+        });
+    }, { http: true, live: true });
+
+    test('Integration', 'coming back from a project shows it in the list, and the filters stay in view', async () => {
+        const project = P.projects.find((p) => p.page && !p.featured);
+        await withSite({ hash: `#${project.id}`, consent: 'denied' }, async ({ win, doc }) => {
+            const item = doc.getElementById(project.id);
+            await waitFor(() => item.classList.contains('found'), 'the project to be marked');
+            const box = item.getBoundingClientRect();
+            const filters = doc.querySelector('.filters').getBoundingClientRect();
+            assert(box.top >= filters.bottom && box.bottom <= win.innerHeight, `the project is in view (${Math.round(box.top)}-${Math.round(box.bottom)}px)`);
+            equal(win.location.hash, '', 'the address is clean: from here on the browser keeps the position');
+            equal(doc.querySelector('button[aria-pressed="true"]').dataset.filter, 'all');
+
+            win.scrollTo(0, doc.documentElement.scrollHeight);
+            equal(Math.round(doc.querySelector('.filters').getBoundingClientRect().top), 0, 'filters in view at the end of the list');
+            doc.querySelector('button[data-filter="app"]').click();
+            const first = doc.querySelector('.item:not([hidden])').getBoundingClientRect().top;
+            assert(first > 0 && first < win.innerHeight / 2, `a new filter starts from its first project (${Math.round(first)}px)`);
         });
     }, { http: true, live: true });
 
@@ -770,6 +854,20 @@
             frame.remove();
         }
     }
+
+    test('Integration', 'project pages: the bar stays in view, knows the page and leads back to the project in the list', async () => {
+        await withPage('projects/nite/ios.html', async ({ win, doc }) => {
+            const bar = doc.querySelector('.bar');
+            const root = new URL('../', location.href).href;
+            equal(doc.querySelector('.bar-back').href, `${root}index.html#nite`);
+            equal(doc.querySelector('.bar-pages [aria-current="page"]').textContent, 'iOS app');
+            equal([...doc.querySelectorAll('.pager a')].map((a) => a.href.replace(root, '')), ['projects/nite/android.html', 'projects/nite/backend.html']);
+            win.scrollTo(0, doc.documentElement.scrollHeight);
+            assert(win.scrollY > 500, 'the page scrolls');
+            equal(Math.round(bar.getBoundingClientRect().top), 0, 'the bar is still at the top');
+            equal(doc.querySelectorAll('[data-version]').length, 1, 'one footer');
+        });
+    }, { http: true, live: true });
 
     test('Integration', 'the cookie banner links the privacy notice from the project folders too', async () => {
         const saved = localStorage.getItem(CONSENT_KEY);

@@ -24,6 +24,8 @@ The site must keep working **simply as HTML, CSS and JS**:
   - relative links (`privacy.html`, `assets/...`; `../../assets/...` from the project pages), never
     root-absolute `/...`. The one exception is `404.html`, which sets `<base href="/">` because
     GitHub serves it at any missing path;
+  - what the pages have in common is written once, in `assets/js/layout.js` (see "Common parts"): the
+    browser puts it in place, there is no command to run and nothing to generate;
   - links name a file, never a folder: `projects/nite/index.html`, not `projects/nite/` (from disk a
     folder opens as a list of files; a test checks it). Only canonical, `og:url` and `sitemap.xml` use
     the short public address `https://madx.it/projects/nite/`.
@@ -91,8 +93,9 @@ projects/<id>/        Pages of a project, same folder name as its id in config.j
 privacy.html          Privacy and cookie notice (keep in sync with analytics.js)
 404.html              Served by GitHub Pages for missing paths (<base href="/">)
 assets/css/style.css  All styles; colors are custom properties on :root with a dark override
-assets/js/config.js   Content: GitHub sources, types, contexts, topic mapping, repo overrides,
-                      non-GitHub projects
+assets/js/config.js   Content: version and contact, GitHub sources, types, contexts, topic mapping,
+                      repo overrides, non-GitHub projects with the list of their pages
+assets/js/layout.js   What every page has in common: bar at the top, previous and next page, footer
 assets/js/main.js     Fetches repos, merges them with config.js, renders the list and filters;
                       exposes window.PortfolioCore for the tests
 assets/js/gallery.js  Image viewer of the project pages (see "Pictures and the image viewer")
@@ -106,9 +109,39 @@ tests/run.sh          Headless run with Chrome; exit code 1 on failure
 sitemap.xml, robots.txt, CNAME, .nojekyll, run.sh (python3 -m http.server, port 3000)
 ```
 
-There is no templating: **nav and footer markup is repeated in every page** (a test checks the
-footers are identical, apart from the `../../` of the project pages). When adding, renaming or removing a page, update the nav and footer in
-every page, `sitemap.xml`, and the `PAGES` list in `tests/tests.js`.
+### Common parts: change them in one place
+
+Never copy a common part into the pages (owner's request, 2026-12-25). `layout.js` draws them in the
+browser, on GitHub Pages and from disk alike:
+
+| To change | Edit |
+|---|---|
+| Version number, contact address, name in the bar and in the footer | `site` in `config.js` |
+| Pages of a project, their names and their order | `pages` of the project in `config.js` |
+| Addresses where a project is online (the two JobGate portals) | `sites` of the project in `config.js` |
+| Note at the end of the pages of a project ("the data is invented"...) | `note` of the project in `config.js` |
+| Markup of bar, links to the previous and next page, footer | `layout.js`, with the styles `.bar`, `.pager`, `.footer` |
+
+A page only holds the empty places (`data-bar`, `data-sites`, `data-note`, `data-footer`; see the comment at
+the top of `layout.js`), each with one plain link, so that without JavaScript one can still go back and read
+the privacy notice. A test checks that nothing else is written there. What stays in every page is its own
+`<head>`: title, description and `og:` tags must be in the HTML, because the services that show link
+previews do not run JavaScript.
+
+**To add a page to a project:** copy a page of the same project, change `<head>` and `<main>`, add it to
+`pages` in `config.js`, to `sitemap.xml` and to `PAGES` in `tests/tests.js`, and link it from the overview.
+
+### Navigation
+
+- **Bar** (every page except home and 404): always in view. "← Projects", then the pages of the project
+  starting with the overview, which goes by the name of the project, then the name of the owner, which leads
+  home. On a phone the pages scroll sideways and the name is left out.
+- **"← Projects" leads back to the project in the list**, not to the top of the home page: it opens
+  `index.html#<project id>`; `main.js` scrolls there, marks the project for a moment and cleans the address.
+- **End of each page:** previous and next page, through the whole project and then to the next one, in the
+  order of `projects` in `config.js`. At both ends there is "All projects".
+- **Home:** the filters stay in view while the list scrolls; a new choice starts from its first project. On a
+  phone they leave out the counts, so that all of them fit on one line.
 
 ## One list, two labels per project
 
@@ -160,10 +193,10 @@ and one **context** (what it relates to), shown as two labels above its title, e
    Android Update Checker no longer exists, so it is not linked.
 6. Work without a public repo (for example the JobGate websites) goes in `projects`. With
    `page: 'projects/<id>/index.html'` the title and a "Learn more" link open a page of this site (same tab) that
-   presents the project; the external links then live on that page, not in the list. Its links carry
-   `data-project`, `data-category` and `data-link`, so `project_click` keeps working there.
-   When a project has no external links, list its id in `OFFLINE_PROJECTS` in `tests/tests.js`. Subpages live in the same folder (`projects/nite/ios.html`), and the tests check
-   that the overview and its subpages link each other.
+   presents the project; the external links then live on that page, not in the list: write them in `sites`
+   and `layout.js` shows them with `data-project`, `data-category` and `data-link`, so `project_click` keeps
+   working there. Subpages live in the same folder (`projects/nite/ios.html`) and are listed in `pages`; the
+   tests check that the list matches the files and that the overview links them.
 7. Sorting: `featured` first, then most recent push, then title.
 
 Rendering builds DOM nodes with `textContent`; never inject API data with `innerHTML` (a test
@@ -327,10 +360,8 @@ commits named `Finish Release-x.y.z` and tags `Release-x.y.z`. GitHub Pages publ
 the repository root (Settings → Pages → Deploy from a branch). Never commit, push or release
 unless asked.
 
-**Version number.** The only place it lives in the files is the footer of every page
-(`<span data-version>vX.Y.Z</span>`, written in the HTML so it shows without JS). For a release:
-bump it in every page (the `.html` files in the root and in `projects/*/`) on `develop` (the tests check that the
-footers are identical and that the version looks like `vX.Y.Z`), commit as `Version x.y.z`, then:
+**Version number.** It lives in one place: `site.version` in `assets/js/config.js`; the footer of every page
+shows it. For a release: change it on `develop`, commit as `Version x.y.z`, then:
 
 ```sh
 git checkout main && git merge --no-ff develop -m "Finish Release-x.y.z"
@@ -371,13 +402,17 @@ Then update the **Status** section below.
 - **Vocabia** and **Chinastic** are projects in context `education` (added on 2026-12-24, owner's request,
   with videos). They are **presented as finished products, in the present tense** (owner's request): no
   "in development", "coming soon" or similar. They have no external links; when there is an address to give,
-  add it to their pages and to `config.js` and remove the project from `OFFLINE_PROJECTS`. The videos in
+  add it as `sites` in `config.js`, with a `<ul class="portals" data-sites></ul>` in their pages. The videos in
   Chinastic's library are invented and drawn for these pictures: never show the real ones, which belong to
   others. Keep the credits of dictionary, strokes and flags on its overview page.
 - **One folder per project** (owner's request, 2026-12-24): `projects/<id>/`, like `assets/images/<id>/`.
   Before, the pages were in the root as `jobgate-*.html` and `nite-*.html`; those addresses were never
   released, so there are no redirects. `index.html`, `privacy.html` and `404.html` stay in the root
   (GitHub Pages wants `404.html` there, and `privacy.html` is already public).
+- **Common parts drawn by `layout.js`** (owner's request, 2026-12-25): before, bar, footer, version, notes and
+  lists of pages were copied into every page by hand. A generator with a command to run was the alternative
+  (as with Jekyll), but it would be a build step, easy to forget. Accepted trade-off: without JavaScript a page
+  shows only the way back and the privacy link, besides its own content.
 - **The title of the home page is only "Daniele Maddaluno"** (`<title>` and `og:title`; owner's
   request, 2026-12-24). The other pages keep "Page · Daniele Maddaluno".
 - **This file is public, the private notes are in `CLAUDE.local.md`** (owner's request, 2026-12-24).
@@ -395,9 +430,10 @@ Then update the **Status** section below.
 
 ## Status (update this section when things change)
 
-As of 2026-12-24:
+As of 2026-12-25:
 
-- **Ready, not released yet:** the pages of Vocabia and Chinastic, with the first videos of the site.
+- **Ready, not released yet:** the pages of Vocabia and Chinastic, with the first videos of the site; the new
+  navigation, with the common parts in one place.
 - **Latest release: 2.1.2.** Only this file and the version number changed.
 - 2.1.1 brought fixes only: consent choices apply to all the open tabs, a malformed address
   (`/#%`) no longer breaks the filters, lighter greys brought to a readable contrast, `run.sh` answers only

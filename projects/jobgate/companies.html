@@ -20,16 +20,13 @@
     <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
     <link rel="stylesheet" href="../../assets/css/style.css">
     <script src="../../assets/js/analytics.js" defer></script>
+    <script src="../../assets/js/config.js" defer></script>
+    <script src="../../assets/js/layout.js" defer></script>
     <script src="../../assets/js/main.js" defer></script>
     <script src="../../assets/js/gallery.js" defer></script>
 </head>
 <body>
-    <nav class="nav" aria-label="Main">
-        <ul>
-            <li><a href="../../index.html">Projects</a></li>
-            <li><a href="index.html">JobGate</a></li>
-        </ul>
-    </nav>
+    <header class="bar" data-bar><a class="bar-back" href="../../index.html">Projects</a></header>
 
     <div class="wrapper">
         <main class="page">
@@ -112,34 +109,14 @@
                 <h2>See it live</h2>
                 <p>JobGate is running for two technical schools in Prato, Italy.</p>
                 <!-- data-project/-category/-link feed the project_click event (see main.js). -->
-                <ul class="portals" aria-label="Live portals">
-                    <li><a href="https://jobgate.tulliobuzzi.edu.it/" target="_blank" rel="noopener" data-project="jobgate" data-category="app" data-link="its tullio buzzi">Open ITS Tullio Buzzi</a></li>
-                    <li><a href="https://jobgatedagomari.it/" target="_blank" rel="noopener" data-project="jobgate" data-category="app" data-link="iis paolo dagomari">Open IIS Paolo Dagomari</a></li>
-                </ul>
+                <ul class="portals" data-sites></ul>
             </section>
 
-            <p class="nite-note">These screenshots were taken in December 2026 by running the same
-                version of JobGate on a local machine. The school, people, companies, job offers and
-                contacts are invented, and so are the avatars. The interface is shown in Italian; it
-                is also available in English, French, German and Spanish.</p>
-
-            <ul class="nite-more" aria-label="JobGate pages">
-                <li><a href="index.html">Overview</a></li>
-                <li><a href="access.html">Access</a></li>
-                <li><a href="students.html">Students</a></li>
-                <li><a href="companies.html" aria-current="page">Companies</a></li>
-                <li><a href="staff.html">School staff</a></li>
-            </ul>
+            <p class="nite-note"><span data-note></span> The interface is shown in Italian; it is also available in
+                English, French, German and Spanish.</p>
         </main>
 
-        <footer class="footer">
-            <p>Daniele Maddaluno © <span data-year>2026</span> · <span data-version>v2.1.2</span></p>
-            <p>
-                <a href="mailto:support@madx.it">support@madx.it</a> ·
-                <a href="../../privacy.html">Privacy</a> ·
-                <button type="button" class="linklike" data-consent-open>Cookie settings</button>
-            </p>
-        </footer>
+        <footer class="footer" data-footer><p><a href="../../privacy.html">Privacy</a></p></footer>
     </div>
 </body>
 </html>

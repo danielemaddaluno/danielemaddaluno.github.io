@@ -23,6 +23,9 @@ what it relates to:
   them for one hour. If GitHub can't be reached, the site shows a saved list instead.
 - Titles, English descriptions, types, contexts and work that isn't on GitHub (for example
   websites) are set in [`assets/js/config.js`](assets/js/config.js).
+- Bar, footer and links between the pages are written once, in
+  [`assets/js/layout.js`](assets/js/layout.js), and drawn by the browser: change them there, there is
+  nothing to regenerate. The version number is in `config.js` too.
 - On the project pages a click on a picture opens it at full window size, with its caption; the
   arrows (or a swipe) go through all the pictures of the page.
 - Light and dark themes follow the visitor's system setting.
@@ -58,7 +61,7 @@ They never call the GitHub API, and they check:
 - **Logic and rendering**: topics, defaults, hidden repos, sorting, filter links, the offline
   fallback, and that text coming from GitHub can't inject HTML.
 - **Pages**: relative links only, `defer` scripts and no CDNs (so `file://` keeps working), the
-  same footer on every page, and the sitemap, `robots.txt`, `CNAME` and `.nojekyll`.
+  common parts only in `layout.js`, links that lead through every page of every project, and the sitemap, `robots.txt`, `CNAME` and `.nojekyll`.
 - **Integration**: the real home page with fake data, including filters and analytics events
   (never sent outside `madx.it`), and the image viewer on the project pages.
 - **Privacy**: the banner stays small in the bottom-right corner, the × counts as *Decline*,
@@ -79,6 +82,9 @@ Run them before every release.
 | Set an English title or description, tech tags or extra links | Add an entry under `repos` in `config.js`. |
 | Show work without a public repository | Add an entry under `projects` in `config.js`. |
 | Pin a project at the top | Set `featured: true` on its entry in `config.js`. |
+| Add, rename or reorder the pages of a project | Edit `pages` of its entry in `config.js`: bar and next-page links follow. |
+| Change the addresses where a project is online, or the note under its pages | Edit `sites` or `note` of its entry in `config.js`. |
+| Change the version number or the contact address of every page | Edit `site` in `config.js`. |
 
 Then run the tests.
 
@@ -86,12 +92,13 @@ Then run the tests.
 
 ```
 index.html                Home page with the project list
-projects/<name>/          Pages of a project (jobgate, nite, traderbay): index.html is the overview,
+projects/<name>/          Pages of a project (jobgate, vocabia, chinastic, nite, traderbay): index.html is the overview,
                           the other files are its subpages
 privacy.html              Privacy and cookie notice
 404.html                  "Page not found" page served by GitHub Pages
 assets/css/style.css      Styles (light and dark theme)
 assets/js/config.js       Portfolio content and settings
+assets/js/layout.js       Common parts of all the pages: bar, previous and next page, footer
 assets/js/main.js         Loads repositories from GitHub, renders the list and filters
 assets/js/gallery.js      Image viewer of the project pages
 assets/js/analytics.js    Cookie banner and Google Analytics
