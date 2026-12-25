@@ -20,6 +20,8 @@
     const PAGES = [
         'index.html',
         ...['index', 'access', 'students', 'companies', 'staff'].map((name) => `projects/jobgate/${name}.html`),
+        ...['index', 'play', 'places', 'technology'].map((name) => `projects/vocabia/${name}.html`),
+        ...['index', 'watch-and-read', 'characters', 'words'].map((name) => `projects/chinastic/${name}.html`),
         ...['index', 'android', 'ios', 'backend', 'website', 'design'].map((name) => `projects/nite/${name}.html`),
         ...['index', 'backend', 'trading-desk', 'website'].map((name) => `projects/traderbay/${name}.html`),
         'privacy.html', '404.html',
@@ -30,8 +32,8 @@
     const fromRoot = (page, url) => new URL(url, `https://madx.it/${page}`).href.replace('https://madx.it/', '');
     // The public address of a page: folders are served without "index.html".
     const publicUrl = (page) => `https://madx.it/${page.replace(/(^|\/)index\.html$/, '$1')}`;
-    // Projects that are no longer online: their pages have no external link to track.
-    const OFFLINE_PROJECTS = ['nite', 'traderbay'];
+    // Projects without external links: their pages have none to track.
+    const OFFLINE_PROJECTS = ['vocabia', 'chinastic', 'nite', 'traderbay'];
     const REPO_KEYS = ['type', 'context', 'title', 'description', 'tech', 'links', 'homepage', 'featured', 'hidden'];
     const PROJECT_KEYS = ['id', 'type', 'context', 'title', 'description', 'tech', 'page', 'links', 'date', 'featured'];
 
@@ -427,6 +429,27 @@
                 const link = img.closest('a');
                 assert(link && link.getAttribute('href') === src, `${page}: ${src} must be a link to its own file`);
             });
+        }
+    }, { http: true });
+
+    test('Pages', 'videos: small files of this site, silent, started only by the visitor', async () => {
+        for (const page of PAGES) {
+            const doc = await fetchPage(page);
+            for (const video of doc.querySelectorAll('video')) {
+                const src = video.querySelector('source').getAttribute('src');
+                const where = `${page}: ${src}`;
+                assert(video.controls && video.hasAttribute('muted') && video.hasAttribute('playsinline'), `${where} needs controls, muted and playsinline`);
+                assert(!video.autoplay && video.getAttribute('preload') === 'none', `${where} must wait for the visitor`);
+                assert(video.hasAttribute('width') && video.hasAttribute('height'), `${where} needs width and height`);
+                assert((video.getAttribute('aria-label') || '').trim(), `${where} needs an aria-label`);
+                assert(video.closest('figure').querySelector('figcaption'), `${where} needs a caption`);
+                for (const file of [src, video.getAttribute('poster')]) {
+                    assert(file.startsWith('../../assets/images/'), `${page}: ${file} must be in assets/images`);
+                    const res = await fetch(`../${fromRoot(page, file)}`, { method: 'HEAD', cache: 'no-store' });
+                    assert(res.ok, `${page}: ${file} is missing`);
+                    assert(Number(res.headers.get('content-length')) < 3 * 1024 * 1024, `${page}: ${file} is over 3 MB`);
+                }
+            }
         }
     }, { http: true });
 

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vocabia, how it is built · Daniele Maddaluno</title>
+    <meta name="description" content="How Vocabia is built: a 3D world in the browser with Three.js and TypeScript, models and sounds made in code, matches in real time.">
+    <meta name="author" content="Daniele Maddaluno">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://madx.it/projects/vocabia/technology.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Daniele Maddaluno">
+    <meta property="og:title" content="Vocabia, how it is built">
+    <meta property="og:description" content="How Vocabia is built: a 3D world in the browser with Three.js and TypeScript, models and sounds made in code, matches in real time.">
+    <meta property="og:url" content="https://madx.it/projects/vocabia/technology.html">
+    <meta property="og:image" content="https://madx.it/assets/images/vocabia/cover.jpg">
+    <link rel="icon" href="../../assets/images/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="../../assets/js/analytics.js" defer></script>
+    <script src="../../assets/js/main.js" defer></script>
+    <script src="../../assets/js/gallery.js" defer></script>
+</head>
+<body>
+    <nav class="nav" aria-label="Main">
+        <ul>
+            <li><a href="../../index.html">Projects</a></li>
+            <li><a href="index.html">Vocabia</a></li>
+        </ul>
+    </nav>
+
+    <div class="wrapper">
+        <main class="page">
+            <h1>How it is built</h1>
+            <p class="lead">A 3D game that opens like any web page: nothing to install, on
+                computers, tablets and phones.</p>
+            <p class="nite-facts"><span class="tag" data-context="education">Education</span> <span class="kind">Three.js</span> <span class="kind">TypeScript</span> <span class="kind">WebSocket</span></p>
+
+            <section class="nite-gallery">
+                <h2>Everything is made in code</h2>
+                <p>There are no 3D files to download. Every object, from the toothbrush to the big
+                    wheel, is built by a few lines of TypeScript when the place opens. The same goes
+                    for the music and the sound effects: a small synthesiser plays them in the
+                    page.</p>
+                <div class="nite-wide nite-screens two">
+                    <figure>
+                        <a href="../../assets/images/vocabia/follow-funfair.webp"><img class="nite-shot" src="../../assets/images/vocabia/follow-funfair.webp" alt="The funfair seen from behind a dog: stalls with teddy bears, a roundabout and the big wheel" width="1800" height="1125" loading="lazy"></a>
+                        <figcaption><strong>The funfair</strong>Seen from behind the character</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../../assets/images/vocabia/follow-jungle.webp"><img class="nite-shot" src="../../assets/images/vocabia/follow-jungle.webp" alt="The jungle seen from behind a dog: bamboo, an elephant, a rope bridge and the waterfall" width="1800" height="1125" loading="lazy"></a>
+                        <figcaption><strong>The jungle</strong>The same models as in the view from above</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../../assets/images/vocabia/follow-castle.webp"><img class="nite-shot" src="../../assets/images/vocabia/follow-castle.webp" alt="The medieval castle at dusk seen from behind a dog: towers, drawbridge and moat" width="1800" height="1125" loading="lazy"></a>
+                        <figcaption><strong>The castle</strong>With lanterns lit along the path</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../../assets/images/vocabia/animals.webp"><img class="nite-shot" src="../../assets/images/vocabia/animals.webp" alt="The page to choose an animal: cat, dog, pig, duck, rabbit, squirrel, fox, panda, penguin and koala" width="1800" height="1125" loading="lazy"></a>
+                        <figcaption><strong>Ten animals</strong>Each with its own way of walking and jumping</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section class="nite-gallery">
+                <h2>On a phone</h2>
+                <p>The same game, with a stick to walk and a button to jump under the thumbs.</p>
+                <div class="nite-wide nite-phones">
+                    <figure>
+                        <a href="../../assets/images/vocabia/phone-map.webp"><img class="nite-shot" src="../../assets/images/vocabia/phone-map.webp" alt="Vocabia on a phone: the map with the names of the places in Chinese" width="600" height="1216" loading="lazy"></a>
+                        <figcaption><strong>The map</strong>Names in the language being learnt</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../../assets/images/vocabia/phone-countryside.webp"><img class="nite-shot" src="../../assets/images/vocabia/phone-countryside.webp" alt="Vocabia on a phone: a panda in the countryside, the walking stick and the jump button" width="600" height="1216" loading="lazy"></a>
+                        <figcaption><strong>The countryside</strong>The Chinese word for cow</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <div class="prose">
+                <h2>The parts</h2>
+                <ul>
+                    <li><strong>The world:</strong> Three.js and TypeScript, without a
+                        framework.</li>
+                    <li><strong>The words:</strong> more than 900, each in nine languages, with
+                        articles, readings and pronunciation.</li>
+                    <li><strong>The matches:</strong> a server keeps the rooms, the crates and the
+                        scores of up to six players, in real time over WebSocket.</li>
+                    <li><strong>The accounts:</strong> Firebase for sign-in, MySQL behind a small
+                        API for words found, settings and points.</li>
+                </ul>
+
+                <h2>Privacy</h2>
+                <p>The database knows a player only by the code of the account. In matches and
+                    leaderboards the others see a made-up nickname, and in a match people can only
+                    send ready-made phrases, not free text.</p>
+            </div>
+
+            <p class="nite-note">These pictures and videos were made in December 2026 by running
+                Vocabia on a local machine. The players, their nicknames and their points are
+                invented, and the opponents in the match are bots. The videos have no sound and some
+                are shortened.</p>
+
+            <ul class="nite-more" aria-label="Vocabia pages">
+                <li><a href="index.html">Overview</a></li>
+                <li><a href="play.html">The three modes</a></li>
+                <li><a href="places.html">The places</a></li>
+                <li><a href="technology.html" aria-current="page">How it is built</a></li>
+            </ul>
+        </main>
+
+        <footer class="footer">
+            <p>Daniele Maddaluno © <span data-year>2026</span> · <span data-version>v2.1.2</span></p>
+            <p>
+                <a href="mailto:support@madx.it">support@madx.it</a> ·
+                <a href="../../privacy.html">Privacy</a> ·
+                <button type="button" class="linklike" data-consent-open>Cookie settings</button>
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

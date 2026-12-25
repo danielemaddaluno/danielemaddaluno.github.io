@@ -225,6 +225,30 @@ window.PORTFOLIO = {
             featured: true,
         },
         {
+            id: 'vocabia',
+            type: 'app',
+            context: 'education',
+            title: 'Vocabia',
+            description: 'A miniature 3D world for learning the words of a new language: explore 32 places with a little animal, test yourself, then race other players. More than 900 words in nine languages.',
+            tech: ['TypeScript', 'Three.js', 'WebSocket'],
+            // No external links: everything is on the pages of this site.
+            page: 'projects/vocabia/index.html',
+            links: [],
+            date: '2026-12-23',
+        },
+        {
+            id: 'chinastic',
+            type: 'app',
+            context: 'education',
+            title: 'Chinastic',
+            description: 'A toolbox for studying Chinese: videos with synced subtitles, graded stories, stroke order, radicals, flashcards and a map of the 5000 HSK words.',
+            tech: ['TypeScript', 'React', 'MySQL'],
+            // No external links: everything is on the pages of this site.
+            page: 'projects/chinastic/index.html',
+            links: [],
+            date: '2026-12-23',
+        },
+        {
             id: 'nite',
             type: 'app',
             context: 'tech',

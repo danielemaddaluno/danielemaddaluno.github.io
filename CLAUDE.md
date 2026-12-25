@@ -84,6 +84,8 @@ index.html            Home: avatar, name, bio, links, type filters and the singl
 projects/<id>/        Pages of a project, same folder name as its id in config.js and as its images:
                       index.html is the overview, the other files are its subpages
   jobgate/            index (with the two real cases), access, students, companies, staff
+  vocabia/            index, play (the three modes, with a video each), places, technology
+  chinastic/          index, watch-and-read, characters, words
   nite/               index (2017-2019, discontinued), android, ios, backend, website, design
   traderbay/          index (2021-2022, discontinued), backend, trading-desk, website
 privacy.html          Privacy and cookie notice (keep in sync with analytics.js)
@@ -96,7 +98,7 @@ assets/js/main.js     Fetches repos, merges them with config.js, renders the lis
 assets/js/gallery.js  Image viewer of the project pages (see "Pictures and the image viewer")
 assets/js/analytics.js  Consent banner + Google Analytics 4, window.madxTrack()
 assets/images/        avatar.tiff (source), avatar.jpg, favicon-32.png, apple-touch-icon.png
-assets/images/<id>/   Pictures of the pages in projects/<id>/ (WebP), cover.jpg for og:image
+assets/images/<id>/   Pictures of the pages in projects/<id>/ (WebP), cover.jpg for og:image, videos (MP4)
 tests/index.html      Test page: loads style.css, config.js, main.js, harness.js, tests.js
 tests/harness.js      ~100-line test runner (T.test, T.assert, T.equal, T.waitFor)
 tests/tests.js        The tests
@@ -160,8 +162,7 @@ and one **context** (what it relates to), shown as two labels above its title, e
    `page: 'projects/<id>/index.html'` the title and a "Learn more" link open a page of this site (same tab) that
    presents the project; the external links then live on that page, not in the list. Its links carry
    `data-project`, `data-category` and `data-link`, so `project_click` keeps working there.
-   A project that is no longer online has no external links: list its id in `OFFLINE_PROJECTS` in
-   `tests/tests.js`. Subpages live in the same folder (`projects/nite/ios.html`), and the tests check
+   When a project has no external links, list its id in `OFFLINE_PROJECTS` in `tests/tests.js`. Subpages live in the same folder (`projects/nite/ios.html`), and the tests check
    that the overview and its subpages link each other.
 7. Sorting: `featured` first, then most recent push, then title.
 
@@ -188,6 +189,21 @@ Images that lead to another page (the product lists of the overview pages) stay 
 
 The layout classes of these pages start with `nite-` because they were born for Nite; the other
 projects use the same ones.
+
+## Videos
+
+Short clips of the applications (Vocabia and Chinastic), files of this site like the pictures: no YouTube,
+no embeds, so no new recipient of data. A test checks these rules:
+
+- `<video class="nite-shot" controls muted loop playsinline preload="none" width height poster aria-label>`
+  inside a `<figure>` with its `<figcaption>`: nothing is downloaded or played until the visitor presses play;
+- MP4 (H.264, 30 fps, 1280x800), no audio track, 15-30 seconds, under 3 MB, with `-map_metadata -1` and
+  `-movflags +faststart`. The poster is a frame of the clip, `<name>-poster.webp`;
+- the rules of the screenshots below apply too: local copy, invented data, and the note on the page says
+  that clips are silent and shortened.
+
+Safari plays a video only from a server that supports range requests: GitHub Pages does, `./run.sh` does
+not. To see the videos locally use Chrome or Firefox, or open the page from disk.
 
 ## Screenshots of real applications
 
@@ -352,6 +368,12 @@ Then update the **Status** section below.
   the work of others (the website, the programme, the business). Everything stated about the back end was
   checked in its Git history. The pages offer nothing and say they are not investment advice. `date` is
   the last day of development.
+- **Vocabia** and **Chinastic** are projects in context `education` (added on 2026-12-24, owner's request,
+  with videos). They are **presented as finished products, in the present tense** (owner's request): no
+  "in development", "coming soon" or similar. They have no external links; when there is an address to give,
+  add it to their pages and to `config.js` and remove the project from `OFFLINE_PROJECTS`. The videos in
+  Chinastic's library are invented and drawn for these pictures: never show the real ones, which belong to
+  others. Keep the credits of dictionary, strokes and flags on its overview page.
 - **One folder per project** (owner's request, 2026-12-24): `projects/<id>/`, like `assets/images/<id>/`.
   Before, the pages were in the root as `jobgate-*.html` and `nite-*.html`; those addresses were never
   released, so there are no redirects. `index.html`, `privacy.html` and `404.html` stay in the root
@@ -375,6 +397,7 @@ Then update the **Status** section below.
 
 As of 2026-12-24:
 
+- **Ready, not released yet:** the pages of Vocabia and Chinastic, with the first videos of the site.
 - **Latest release: 2.1.2.** Only this file and the version number changed.
 - 2.1.1 brought fixes only: consent choices apply to all the open tabs, a malformed address
   (`/#%`) no longer breaks the filters, lighter greys brought to a readable contrast, `run.sh` answers only
