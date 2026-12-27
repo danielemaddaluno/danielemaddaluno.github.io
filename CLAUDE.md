@@ -99,10 +99,12 @@ assets/js/layout.js   What every page has in common: bar at the top, previous an
 assets/js/main.js     Fetches repos, merges them with config.js, renders the list and filters;
                       exposes window.PortfolioCore for the tests
 assets/js/gallery.js  Image viewer of the project pages (see "Pictures and the image viewer")
+assets/js/dragon.js   Little C Dragon at the top of projects/chinastic/index.html (see "The mascot of Chinastic")
 assets/js/analytics.js  Consent banner + Google Analytics 4, window.madxTrack()
 assets/images/        avatar.tiff (source), avatar.jpg, favicon-32.png, apple-touch-icon.png
+assets/images/phones/ Frames of the phones around the pictures (see "Phones around the pictures")
 assets/images/<id>/   Pictures of the pages in projects/<id>/ (WebP), cover.jpg for og:image, videos (MP4)
-tests/index.html      Test page: loads style.css, config.js, main.js, harness.js, tests.js
+tests/index.html      Test page: loads style.css, the scripts it tests, harness.js, tests.js
 tests/harness.js      ~100-line test runner (T.test, T.assert, T.equal, T.waitFor)
 tests/tests.js        The tests
 tests/run.sh          Headless run with Chrome; exit code 1 on failure
@@ -118,7 +120,7 @@ browser, on GitHub Pages and from disk alike:
 |---|---|
 | Version number, contact address, name in the bar and in the footer | `site` in `config.js` |
 | Pages of a project, their names and their order | `pages` of the project in `config.js` |
-| Addresses where a project is online (the two JobGate portals) | `sites` of the project in `config.js` |
+| Addresses where a project is online (the two JobGate portals, chinastic.com) | `sites` of the project in `config.js` |
 | Note at the end of the pages of a project ("the data is invented"...) | `note` of the project in `config.js` |
 | Markup of bar, links to the previous and next page, footer | `layout.js`, with the styles `.bar`, `.pager`, `.footer` |
 
@@ -220,8 +222,43 @@ keyboard focus only the arrow itself lights up (a test checks it).
 
 Images that lead to another page (the product lists of the overview pages) stay outside `<figure>`.
 
+### Phones around the pictures
+
+Pictures taken on a phone are shown inside one (owner's request, 2026-12-28), in the pages and in the viewer.
+The files stay plain screenshots: `style.css` lays the frame on top of them, wherever `data-phone` is written on
+the element that holds the `<img>`:
+
+| `data-phone` | For | Frame | Picture |
+|---|---|---|---|
+| `android` | Android apps (Nite) | Pixel 3, 2018 | 600x1200 |
+| `ios` | iPhone apps (Nite) | a phone of no brand, drawn for this site | 600x1305 |
+| `web` | Websites seen from a phone | Pixel 9 | 600x1347 |
+
+- The picture is the **whole screen**, status bar included, in the exact proportions of the table (a test checks
+  it). For the websites the status bar and the strip at the bottom were added to a 390x790 screenshot: 76 px
+  above and 55 below, in the colors of the page, with room for the camera.
+- The Pixels are Google's own frames, from Android Studio (Android Open Source Project, Apache License 2.0;
+  credit in `README.md`).
+- **Do not use Apple's frames, nor draw an iPhone.** [Apple's guidelines](https://developer.apple.com/app-store/marketing/guidelines/)
+  (read on 2026-12-28) want its pictures alone, never next to other phones, without shadows and with nothing
+  overlapping, and forbid illustrations of its products. They do allow a generic phone without details
+  that are only Apple's: so no camera pill, no volume buttons on the left.
+
 The layout classes of these pages start with `nite-` because they were born for Nite; the other
 projects use the same ones.
+
+## The mascot of Chinastic
+
+Little C Dragon (小C龙) stands above the title of `projects/chinastic/index.html`, centered and as big as the avatar
+on the home page (owner's request, 2026-12-27). `dragon.js` makes it walk in from the left, eat 中 and 文 and curl up
+into the logo: about 4 seconds, once for each visit of the page, then it only blinks.
+
+- **An SVG drawn by the browser, not one of the clips of Chinastic's marketing**, which show the same journey: a clip
+  that starts by itself would break the rules of "Videos", would be a coloured box on the page (also in dark mode),
+  and ends on an address.
+- The page holds the finished logo: without JavaScript, or with "reduce motion" on, that is what one sees.
+- The shapes and the journey come from Chinastic (its `src/lib/dragon.ts`). If the logo changes there, change
+  `LOGO` in `dragon.js` and the `<svg>` in the page together (a test checks that they match), and retake the pictures.
 
 ## Videos
 
@@ -252,8 +289,8 @@ Screenshots are public: never publish real people, companies or contacts.
 - The only real pictures of JobGate are the public home pages of the two portals (owner's request).
 - **JobGate is shown from the computer** (owner's request): phone pictures only for the screens that look
   really good there (`phone-*.webp`).
-- Format: 1440x900 window at 1.25x (1800x1125 files), phones 390x790 resized to 600 px, converted with
-  `cwebp -metadata none`. Text and pictures must stay close: use a narrower window when the application
+- Format: 1440x900 window at 1.25x (1800x1125 files), phones as in "Phones around the pictures",
+  converted with `cwebp -metadata none`. Text and pictures must stay close: use a narrower window when the application
   docks them to the sides.
 - The diagram of MAE and MFE of TraderBay is an inline SVG with invented prices (`.trade-diagram`);
   `trade-diagram.webp` is its thumbnail. The three paper boats are shown small (`.nite-screens.icons`).
@@ -401,10 +438,11 @@ Then update the **Status** section below.
   the last day of development.
 - **Vocabia** and **Chinastic** are projects in context `education` (added on 2026-12-24, owner's request,
   with videos). They are **presented as finished products, in the present tense** (owner's request): no
-  "in development", "coming soon" or similar. They have no external links; when there is an address to give,
-  add it as `sites` in `config.js`, with a `<ul class="portals" data-sites></ul>` in their pages. The videos in
-  Chinastic's library are invented and drawn for these pictures: never show the real ones, which belong to
-  others. Keep the credits of dictionary, strokes and flags on its overview page.
+  "in development", "coming soon" or similar. Every page of Chinastic links `chinastic.com` (owner's request,
+  2026-12-28): under the title on the overview, at the end on the others. Vocabia has no external link; when
+  there is an address to give, add it the same way: `sites` in `config.js` and a
+  `<ul class="portals" data-sites></ul>` in each of its pages. The videos in Chinastic's library are invented
+  and drawn for these pictures: never show the real ones, which belong to others. Keep the credits of dictionary, strokes and flags on its overview page.
 - **One folder per project** (owner's request, 2026-12-24): `projects/<id>/`, like `assets/images/<id>/`.
   Before, the pages were in the root as `jobgate-*.html` and `nite-*.html`; those addresses were never
   released, so there are no redirects. `index.html`, `privacy.html` and `404.html` stay in the root
@@ -430,10 +468,11 @@ Then update the **Status** section below.
 
 ## Status (update this section when things change)
 
-As of 2026-12-25:
+As of 2026-12-28:
 
 - **Ready, not released yet:** the pages of Vocabia and Chinastic, with the first videos of the site; the new
-  navigation, with the common parts in one place.
+  navigation, with the common parts in one place; Chinastic with its new logo, home page and mascot,
+  and the link to chinastic.com; phone pictures inside a phone.
 - **Latest release: 2.1.2.** Only this file and the version number changed.
 - 2.1.1 brought fixes only: consent choices apply to all the open tabs, a malformed address
   (`/#%`) no longer breaks the filters, lighter greys brought to a readable contrast, `run.sh` answers only

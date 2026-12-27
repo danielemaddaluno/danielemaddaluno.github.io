@@ -293,6 +293,22 @@
 
     // ---------------------------------------------------------------- Rendering
 
+    test('Logic', 'mascot: it starts out of the window and ends exactly on the logo', () => {
+        const { LOGO, journey } = window.LittleDragon;
+        const left = -2000;
+        const trip = journey(left);
+        assert(trip.length < 5, `the journey is short: ${trip.length} s`);
+        const xs = [...trip.frame(0).body.matchAll(/[ML](-?[\d.]+) /g)].map((m) => Number(m[1]));
+        assert(Math.max(...xs) <= left, `at the start nothing is seen: ${Math.max(...xs)}`);
+        const end = trip.frame(trip.length);
+        equal(end.tile, { opacity: 1, scale: 1 }, 'the logo is there');
+        equal(end.scale, [1, 1]);
+        equal(end.food, [0, 0], 'the two characters are eaten');
+        assert(end.facets.every(({ opacity }) => opacity === 0), 'the crystal is over');
+        equal(end.eyes.map((eye) => /translate\((.+?)\)/.exec(eye)[1]), ['274.0 170.0', '342.0 170.0'], 'the eyes are the ones of the logo');
+        assert(LOGO.body.startsWith('M128 138'), 'the C of the logo');
+    });
+
     test('Rendering', 'a project shows its context tag, type label, date and safe links', () => {
         const project = Core.fromRepo(fakeRepo({ topics: ['course', 'education'], homepage: 'https://example.org' }));
         const node = Core.renderProject(project);
@@ -448,6 +464,30 @@
         }
     }, { http: true });
 
+    test('Pages', 'phone screens are shown inside a phone, and their size is the one of its screen', async () => {
+        const css = await fetchText('assets/css/style.css');
+        const kinds = {};
+        for (const [, kind, rules] of css.matchAll(/\[data-phone="(\w+)"\] \{([^}]+)\}/g)) {
+            const value = (name) => Number(rules.match(new RegExp(`--${name}: (\\d+);`))[1]);
+            const frame = css.match(new RegExp(`\\[data-phone="${kind}"\\]::after \\{ background-image: url\\("\\.\\./([^"]+)"\\)`));
+            assert(frame, `${kind}: no frame`);
+            assert((await fetch(`../assets/${frame[1]}`, { method: 'HEAD', cache: 'no-store' })).ok, `${kind}: ${frame[1]} is missing`);
+            kinds[kind] = value('width') / value('height');
+        }
+        equal(Object.keys(kinds), ['android', 'ios', 'web']);
+        for (const page of PAGES) {
+            const doc = await fetchPage(page);
+            doc.querySelectorAll('[data-phone]').forEach((phone) => assert(kinds[phone.dataset.phone], `${page}: unknown phone "${phone.dataset.phone}"`));
+            doc.querySelectorAll('main img').forEach((img) => {
+                const shape = img.getAttribute('width') / img.getAttribute('height');
+                const phone = img.closest('[data-phone]');
+                const src = img.getAttribute('src');
+                equal(Boolean(phone), shape < 0.55, `${page}: ${src} in a phone`);
+                if (phone) assert(Math.abs(shape - kinds[phone.dataset.phone]) < 0.002, `${page}: ${src} does not fill the screen of "${phone.dataset.phone}"`);
+            });
+        }
+    }, { http: true });
+
     test('Pages', 'videos: small files of this site, silent, started only by the visitor', async () => {
         for (const page of PAGES) {
             const doc = await fetchPage(page);
@@ -466,6 +506,20 @@
                     assert(Number(res.headers.get('content-length')) < 3 * 1024 * 1024, `${page}: ${file} is over 3 MB`);
                 }
             }
+        }
+    }, { http: true });
+
+    test('Pages', 'mascot: the finished logo is in the page, above the title, and the script only where it is', async () => {
+        for (const page of PAGES) {
+            const doc = await fetchPage(page);
+            const mascot = doc.querySelector('[data-dragon]');
+            equal(Boolean(mascot), page === 'projects/chinastic/index.html', `${page}: mascot`);
+            equal(Boolean(doc.querySelector('script[src$="/dragon.js"]')), Boolean(mascot), `${page}: dragon.js`);
+            if (!mascot) continue;
+            equal(mascot.nextElementSibling.tagName, 'H1', 'right above the title');
+            assert(mascot.getAttribute('aria-label').includes('Little C Dragon'), 'the mascot has a text for screen readers');
+            assert(mascot.innerHTML.includes(window.LittleDragon.LOGO.body), 'the drawing is the one the dragon ends on');
+            assert(mascot.querySelector('.mascot-eyes'), 'the eyes that blink');
         }
     }, { http: true });
 
@@ -617,7 +671,7 @@
     }, { http: true });
 
     test('Pages', 'no personal email addresses in pages and scripts', async () => {
-        const files = PAGES.concat(['assets/js/config.js', 'assets/js/layout.js', 'assets/js/main.js', 'assets/js/analytics.js', 'assets/js/gallery.js', 'README.md', 'CLAUDE.md']);
+        const files = PAGES.concat(['assets/js/config.js', 'assets/js/layout.js', 'assets/js/main.js', 'assets/js/analytics.js', 'assets/js/gallery.js', 'assets/js/dragon.js', 'README.md', 'CLAUDE.md']);
         for (const file of files) {
             const found = (await fetchText(file)).match(EMAIL_RE) || [];
             const extra = found.filter((e) => !ALLOWED_EMAILS.includes(e.toLowerCase()));
@@ -869,6 +923,38 @@
         });
     }, { http: true, live: true });
 
+    test('Integration', 'mascot: it walks in and becomes the logo, without making the page wider', async () => {
+        await withPage('projects/chinastic/index.html', async ({ win, doc }) => {
+            const mascot = doc.querySelector('[data-dragon]');
+            const still = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (still) equal(mascot.dataset.dragon, '', 'whoever asks for less motion sees the logo, still');
+            else assert(mascot.dataset.dragon !== '', 'it moves by itself');
+
+            // The journey again on a copy, with a clock of ours: headless Chrome draws no frames.
+            const copy = new DOMParser().parseFromString(await fetchText('projects/chinastic/index.html'), 'text/html').querySelector('[data-dragon]');
+            const logo = [...copy.children].map((node) => node.tagName);
+            mascot.replaceWith(copy);
+            const real = window.requestAnimationFrame;
+            let next = null;
+            let home = false;
+            window.requestAnimationFrame = (callback) => { next = callback; };
+            try {
+                window.LittleDragon.play(copy, () => { home = true; });
+                assert(!copy.querySelector('.mascot-eyes'), 'the logo makes room for the dragon');
+                for (let now = 1; next && now < 10000; now += 40) {
+                    const step = next;
+                    next = null;
+                    step(now);
+                    assert(doc.documentElement.scrollWidth <= win.innerWidth, `sideways scrolling after ${now} ms`);
+                }
+            } finally {
+                window.requestAnimationFrame = real;
+            }
+            assert(home, 'the journey ends');
+            equal([...copy.children].map((node) => node.tagName), logo, 'the logo is back');
+        });
+    }, { http: true, live: true });
+
     test('Integration', 'the cookie banner links the privacy notice from the project folders too', async () => {
         const saved = localStorage.getItem(CONSENT_KEY);
         localStorage.removeItem(CONSENT_KEY);
@@ -889,6 +975,7 @@
             assert(doc.querySelector('.gallery').open, 'the viewer opens');
             equal(shown(), ['The offer', 'Profile, specialisation and contacts', `2 / ${total}`]);
             equal(picture(), links[1].href);
+            assert(!doc.querySelector('.gallery-stage [data-phone]'), 'a picture of the computer has no phone around it');
 
             press('ArrowLeft');
             equal(shown()[2], `1 / ${total}`);
@@ -915,6 +1002,12 @@
         await withPage('projects/nite/android.html', async ({ win, doc, links, shown, press }) => {
             links[0].click();
             equal(shown().slice(0, 2), ['Events', 'Tonight’s list, with favourites one tap away']);
+            const phone = doc.querySelector('.gallery-stage [data-phone="android"]');
+            assert(phone && phone.querySelector('img'), 'the phone of the page is in the viewer too');
+            const [frame, stage] = [phone, phone.parentNode].map((node) => node.getBoundingClientRect());
+            assert(frame.height > 0 && frame.width <= stage.width + 1 && frame.height <= stage.height + 1, 'the whole phone is in view');
+            phone.click();
+            assert(doc.querySelector('.gallery').open, 'a click on the phone does not close the viewer');
             press('ArrowRight');
             const viewer = doc.querySelector('.gallery');
             viewer.querySelector('.gallery-close').click();

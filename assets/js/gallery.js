@@ -9,6 +9,7 @@
  *       <figcaption><strong>Title</strong>Text</figcaption>
  *   </figure>
  *
+ * A link with data-phone shows its picture inside a phone (see style.css), in the page and here.
  * All the pictures of the page form one sequence, in page order. A figure can hold several
  * links; without a <figcaption> the alt text is shown. Without JavaScript, or when opening a
  * link in a new tab, the plain link to the file still works.
@@ -80,7 +81,7 @@
             const arrow = event.target.closest('[data-step]');
             if (arrow) step(Number(arrow.dataset.step));
             // The X, or the empty space around the picture.
-            else if (!event.target.closest('img, a, .gallery-caption')) close();
+            else if (!event.target.closest('img, a, [data-phone], .gallery-caption')) close();
         });
 
         // Esc, or the back gesture on Android.
@@ -118,7 +119,13 @@
         });
         picture.alt = img.alt;
         picture.src = link.href;
-        viewer.querySelector('.gallery-stage').replaceChildren(picture);
+        let shown = picture;
+        if (link.dataset.phone) {
+            shown = document.createElement('div');
+            shown.dataset.phone = link.dataset.phone;
+            shown.append(picture);
+        }
+        viewer.querySelector('.gallery-stage').replaceChildren(shown);
 
         viewer.querySelector('.gallery-heading').textContent = heading;
         viewer.querySelector('.gallery-count').textContent = `${current + 1} / ${links.length}`;

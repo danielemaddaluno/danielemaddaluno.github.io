@@ -24,21 +24,30 @@
     <script src="../../assets/js/layout.js" defer></script>
     <script src="../../assets/js/main.js" defer></script>
     <script src="../../assets/js/gallery.js" defer></script>
+    <script src="../../assets/js/dragon.js" defer></script>
 </head>
 <body>
     <header class="bar" data-bar><a class="bar-back" href="../../index.html">Projects</a></header>
 
     <div class="wrapper">
         <main class="page">
+            <!-- The logo; dragon.js makes the mascot walk in and curl up into it -->
+            <svg class="mascot" data-dragon viewBox="0 0 512 512" role="img" aria-label="Little C Dragon, the mascot of Chinastic: a small red dragon curled up into the letter C">
+                <rect width="512" height="512" rx="116" fill="#dc2626"/>
+                <rect x="64" y="64" width="384" height="384" rx="60" fill="#ffd35c"/>
+                <path fill="#dc2626" d="M128 138H248L274 93L300 138H316L342 93L368 138H384V202H192V310H384L339 342L384 374H128Z"/>
+                <path class="mascot-eyes" stroke="#1b1a1f" stroke-width="22" stroke-linecap="round" d="M274 167.25v5.5M342 167.25v5.5"/>
+            </svg>
             <h1>Chinastic</h1>
             <p class="lead">A toolbox for studying Chinese: videos with subtitles you can click,
                 stories for every level, stroke order, and all the words of the HSK exams.</p>
             <p class="nite-facts"><span class="tag" data-context="education">Education</span> <span class="kind">App</span> <span class="kind">HSK 1–6</span> <span class="kind">7 languages</span></p>
+            <ul class="portals" data-sites></ul>
 
             <figure class="nite-hero nite-wide">
                 <a class="screen" href="../../assets/images/chinastic/video-card.webp"><img src="../../assets/images/chinastic/video-card.webp" alt="Chinastic: a cartoon with Chinese subtitles, pinyin and translation, the card of the word for dragonfly and the transcript" width="1800" height="1125"></a>
-                <a class="phone left" href="../../assets/images/chinastic/phone-home.webp"><img src="../../assets/images/chinastic/phone-home.webp" alt="Chinastic on a phone: the list of the tools" width="600" height="1216"></a>
-                <a class="phone right" href="../../assets/images/chinastic/phone-story.webp"><img src="../../assets/images/chinastic/phone-story.webp" alt="Chinastic on a phone: a story with pinyin above every word" width="600" height="1216"></a>
+                <a class="phone left" href="../../assets/images/chinastic/phone-home.webp" data-phone="web"><img src="../../assets/images/chinastic/phone-home.webp" alt="Chinastic on a phone: the list of the tools" width="600" height="1347"></a>
+                <a class="phone right" href="../../assets/images/chinastic/phone-story.webp" data-phone="web"><img src="../../assets/images/chinastic/phone-story.webp" alt="Chinastic on a phone: a story with pinyin above every word" width="600" height="1347"></a>
             </figure>
 
             <section class="nite-gallery">
@@ -112,6 +121,24 @@
                         <div class="meta">Flashcards, Word Map, My Words</div>
                     </div>
                 </article>
+            </section>
+
+            <section class="nite-gallery">
+                <h2>Little C Dragon</h2>
+                <p>The C of the logo is a small dragon, 小C龙 (Xiǎo C Lóng). On the home page it
+                    walks in, eats the two characters of the word for Chinese and curls up into the
+                    logo. After signing in it is the guide: in about a minute it shows the language,
+                    the level, the menu and what each tool does.</p>
+                <div class="nite-wide nite-screens two">
+                    <figure>
+                        <a href="../../assets/images/chinastic/home.webp"><img class="nite-shot" src="../../assets/images/chinastic/home.webp" alt="The home page of Chinastic: the logo with the dragon, the title Learn Chinese, one tool at a time, and the first tools" width="1800" height="1125" loading="lazy"></a>
+                        <figcaption><strong>The home page</strong>With the dragon curled up into the logo</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../../assets/images/chinastic/tour.webp"><img class="nite-shot" src="../../assets/images/chinastic/tour.webp" alt="The guided tour: the dragon next to a balloon that greets Olivia and asks for the preferred language" width="1800" height="1125" loading="lazy"></a>
+                        <figcaption><strong>The guided tour</strong>It can be skipped, and started again at any time</figcaption>
+                    </figure>
+                </div>
             </section>
 
             <div class="prose">

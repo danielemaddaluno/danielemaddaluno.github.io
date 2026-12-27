@@ -269,16 +269,16 @@ window.PORTFOLIO = {
             title: 'Chinastic',
             description: 'A toolbox for studying Chinese: videos with synced subtitles, graded stories, stroke order, radicals, flashcards and a map of the 5000 HSK words.',
             tech: ['TypeScript', 'React', 'MySQL'],
-            // No external links: everything is on the pages of this site.
             page: 'projects/chinastic/index.html',
             pages: [
                 { file: 'watch-and-read.html', title: 'Videos and stories' },
                 { file: 'characters.html', title: 'Characters' },
                 { file: 'words.html', title: 'Words' },
             ],
+            sites: [{ label: 'chinastic.com', url: 'https://chinastic.com/' }],
             note: 'These pictures and videos were made in December 2026 by running Chinastic on a local machine. The learner, the progress, the videos in the library and their covers are invented; the videos on this page have no sound.',
             links: [],
-            date: '2026-12-23',
+            date: '2026-12-27',
         },
         {
             id: 'nite',

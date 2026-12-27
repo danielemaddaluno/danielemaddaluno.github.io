@@ -523,6 +523,37 @@ img {
     color: var(--muted);
 }
 
+/* The mascot of Chinastic above the title, as big as the avatar on the home page (dragon.js makes it move) */
+.mascot {
+    display: block;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 28px;
+    overflow: visible; /* it comes in from the edge of the window */
+    pointer-events: none;
+}
+
+.mascot-eyes {
+    transform-origin: 308px 170px;
+}
+
+.mascot-food {
+    font: 500 128px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+    text-anchor: middle;
+    fill: var(--heading);
+}
+
+/* The logo does not show up for an instant before the dragon walks in; if the script never comes, it does. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .mascot[data-dragon=""] {
+        animation: mascot-wait 1.5s step-end;
+    }
+}
+
+@keyframes mascot-wait {
+    from { visibility: hidden; }
+}
+
 /* ---------- Project lists ---------- */
 
 .list {
@@ -742,7 +773,7 @@ img {
     white-space: nowrap;
 }
 
-/* ---------- Links to the live sites of a project (projects/jobgate/) ---------- */
+/* ---------- Links to the live sites of a project (`sites` in config.js) ---------- */
 
 .portals {
     display: flex;
@@ -778,6 +809,11 @@ img {
     justify-content: center;
     gap: 8px;
     margin: 0 0 4rem;
+}
+
+/* The button to the live site, at the top of an overview page */
+.nite-facts + .portals {
+    margin: -1.5rem 0 4rem;
 }
 
 /* Wider than the 810px text column, never wider than the window */
@@ -838,11 +874,7 @@ img {
 .nite-hero .phone {
     position: absolute;
     bottom: 0;
-    width: 19%;
-}
-
-.nite-hero .phone img {
-    border-radius: clamp(10px, 2.2vw, 24px);
+    width: 21%;
 }
 
 .nite-hero a,
@@ -876,10 +908,80 @@ img {
 
 .nite-phones {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 240px));
+    grid-template-columns: repeat(auto-fit, minmax(190px, 254px));
     justify-content: center;
-    gap: 36px 28px;
+    gap: 40px 28px;
     margin-top: 3rem;
+}
+
+/* Phones around the pictures: data-phone on the element that holds the <img>, here and in the image viewer.
+   The picture is the whole screen, status bar included; the frame lies on top of it. The numbers are the
+   size of the frame and the place of its screen, in pixels of the frame (for the Pixels, from the "layout"
+   files of Android Studio). */
+
+[data-phone] {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--frame-width) / var(--frame-height);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .12)) drop-shadow(0 10px 18px rgba(0, 0, 0, .16));
+}
+
+/* Android apps of 2017-2019: Pixel 3, screen 1080x2160 */
+[data-phone="android"] {
+    --frame-width: 1194;
+    --frame-height: 2532;
+    --left: 54;
+    --top: 196;
+    --width: 1080;
+    --height: 2160;
+}
+
+/* iPhone apps: a phone of no brand, because Apple's rules do not allow its frames here (see CLAUDE.md) */
+[data-phone="ios"] {
+    --frame-width: 668;
+    --frame-height: 1365;
+    --left: 34;
+    --top: 30;
+    --width: 600;
+    --height: 1305;
+}
+
+/* Websites seen from a phone: Pixel 9, screen 1080x2424 */
+[data-phone="web"] {
+    --frame-width: 1198;
+    --frame-height: 2531;
+    --left: 55;
+    --top: 58;
+    --width: 1080;
+    --height: 2424;
+}
+
+[data-phone]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+[data-phone="android"]::after { background-image: url("../images/phones/pixel-3.webp"); }
+[data-phone="ios"]::after { background-image: url("../images/phones/plain.svg"); }
+[data-phone="web"]::after { background-image: url("../images/phones/pixel-9.webp"); }
+
+/* The corners stay behind the frame, which has the round ones of the screen */
+.page [data-phone] img,
+.gallery [data-phone] img {
+    position: absolute;
+    left: calc(100% * var(--left) / var(--frame-width));
+    top: calc(100% * var(--top) / var(--frame-height));
+    width: calc(100% * var(--width) / var(--frame-width));
+    height: calc(100% * var(--height) / var(--frame-height));
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 4% / 2%;
+    box-shadow: 0 0 0 1px #000; /* no light line where picture and frame meet */
 }
 
 .nite-screens {
@@ -987,10 +1089,10 @@ img {
     background: linear-gradient(160deg, #15323d, #0a1114);
 }
 
-.nite-thumb.pair img {
-    width: 38%;
-    height: auto;
-    border-radius: 8px 8px 0 0;
+.nite-thumb.pair [data-phone] {
+    flex: none;
+    align-self: flex-start;
+    width: 40%;
 }
 
 .nite-thumb.logo {
@@ -1041,7 +1143,7 @@ img {
     }
 
     .nite-hero .phone {
-        width: 26%;
+        width: 28%;
     }
 
     .nite-phones {
@@ -1194,6 +1296,7 @@ html:has(.gallery[open]) {
 .gallery-stage {
     grid-area: stage;
     position: relative;
+    container-type: size;
 }
 
 .gallery-stage img {
@@ -1205,6 +1308,14 @@ html:has(.gallery[open]) {
     max-height: 100%;
     margin: auto;
     border-radius: 8px;
+}
+
+/* A phone is as tall as the space allows, not wider than it and not beyond the size of its picture */
+.gallery-stage [data-phone] {
+    position: absolute;
+    inset: 0;
+    height: min(100cqh, 100cqw * var(--frame-height) / var(--frame-width), 1400px);
+    margin: auto;
 }
 
 /* Room for title and two lines, so the picture keeps its size from one to the next. */
@@ -1506,6 +1617,12 @@ html:has(.gallery[open]) {
 
     .page {
         margin-top: 36px;
+    }
+
+    .mascot {
+        width: 96px;
+        height: 96px;
+        margin-bottom: 22px;
     }
 
     .pager a {

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 668 1365">
+    <!-- A phone of no brand, drawn for this site. The screen is the hole: 600x1305 from 34,30. -->
+    <defs>
+        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#8d9096"/>
+            <stop offset=".012" stop-color="#4b4d52"/>
+            <stop offset=".5" stop-color="#6d7076"/>
+            <stop offset=".988" stop-color="#4b4d52"/>
+            <stop offset="1" stop-color="#8d9096"/>
+        </linearGradient>
+    </defs>
+    <rect x="660" y="372" width="7" height="150" rx="3" fill="#55585d"/>
+    <path fill="url(#metal)" fill-rule="evenodd" d="M116 0H552A112 112 0 0 1 664 112V1253A112 112 0 0 1 552 1365H116A112 112 0 0 1 4 1253V112A112 112 0 0 1 116 0ZM116 5A107 107 0 0 0 9 112V1253A107 107 0 0 0 116 1360H552A107 107 0 0 0 659 1253V112A107 107 0 0 0 552 5Z"/>
+    <path fill="#050506" fill-rule="evenodd" d="M116 4.5H552A107.5 107.5 0 0 1 659.5 112V1253A107.5 107.5 0 0 1 552 1360.5H116A107.5 107.5 0 0 1 8.5 1253V112A107.5 107.5 0 0 1 116 4.5ZM116 30A82 82 0 0 0 34 112V1253A82 82 0 0 0 116 1335H552A82 82 0 0 0 634 1253V112A82 82 0 0 0 552 30Z"/>
+</svg>

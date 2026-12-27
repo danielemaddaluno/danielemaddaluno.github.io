@@ -101,8 +101,9 @@ assets/js/config.js       Portfolio content and settings
 assets/js/layout.js       Common parts of all the pages: bar, previous and next page, footer
 assets/js/main.js         Loads repositories from GitHub, renders the list and filters
 assets/js/gallery.js      Image viewer of the project pages
+assets/js/dragon.js       The mascot at the top of the Chinastic page
 assets/js/analytics.js    Cookie banner and Google Analytics
-assets/images/            Avatar (avatar.tiff is the source), icons and project screenshots
+assets/images/            Avatar (avatar.tiff is the source), icons, project screenshots and phone frames
 tests/                    Browser tests (index.html, harness.js, tests.js) and run.sh
 sitemap.xml, robots.txt   For search engines
 CNAME, .nojekyll          Custom domain (madx.it) and "no Jekyll" switch for GitHub Pages
@@ -122,3 +123,6 @@ updates the live site within a minute or two.
 ## License
 
 [Apache License 2.0](LICENSE)
+
+The frames of the Pixel phones (`assets/images/phones/pixel-*.webp`) come from Android Studio, © The Android Open
+Source Project, Apache License 2.0; they were only resized.
