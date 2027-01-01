@@ -9,7 +9,8 @@
  *       <figcaption><strong>Title</strong>Text</figcaption>
  *   </figure>
  *
- * A link with data-phone shows its picture inside a phone (see style.css), in the page and here.
+ * A link with data-phone shows its picture inside a phone (see style.css), in the page and here;
+ * one with data-art keeps its animation (see arts.js).
  * All the pictures of the page form one sequence, in page order. A figure can hold several
  * links; without a <figcaption> the alt text is shown. Without JavaScript, or when opening a
  * link in a new tab, the plain link to the file still works.
@@ -81,7 +82,7 @@
             const arrow = event.target.closest('[data-step]');
             if (arrow) step(Number(arrow.dataset.step));
             // The X, or the empty space around the picture.
-            else if (!event.target.closest('img, a, [data-phone], .gallery-caption')) close();
+            else if (!event.target.closest('img, a, [data-phone], [data-art], .gallery-caption')) close();
         });
 
         // Esc, or the back gesture on Android.
@@ -125,7 +126,14 @@
             shown.dataset.phone = link.dataset.phone;
             shown.append(picture);
         }
+        const animated = link.dataset.art && window.PortfolioArts;
+        if (animated) {
+            shown = document.createElement('div');
+            shown.dataset.art = link.dataset.art;
+            shown.append(picture);
+        }
         viewer.querySelector('.gallery-stage').replaceChildren(shown);
+        if (animated) window.PortfolioArts.play(shown);
 
         viewer.querySelector('.gallery-heading').textContent = heading;
         viewer.querySelector('.gallery-count').textContent = `${current + 1} / ${links.length}`;

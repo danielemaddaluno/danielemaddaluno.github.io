@@ -523,7 +523,8 @@ img {
     color: var(--muted);
 }
 
-/* The mascot of Chinastic above the title, as big as the avatar on the home page (dragon.js makes it move) */
+/* The logo of a project above its title, as big as the avatar on the home page. In Chinastic it is the
+   mascot too (dragon.js makes it move); in xlearno and Vocabia only the eyes blink. */
 .mascot {
     display: block;
     width: 120px;
@@ -535,6 +536,22 @@ img {
 
 .mascot-eyes {
     transform-origin: 308px 170px;
+}
+
+.mascot-blink .mascot-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mascot-blink .mascot-eyes {
+        animation: mascot-blink 5.5s infinite;
+    }
+}
+
+@keyframes mascot-blink {
+    0%, 95%, 100% { transform: none; }
+    97%, 98% { transform: scaleY(0.12); }
 }
 
 .mascot-food {
@@ -1000,6 +1017,20 @@ img {
     gap: 40px 24px;
 }
 
+/* Animations of projects/arts/: the canvas of arts.js on top of the picture, here and in the viewer */
+[data-art] {
+    position: relative;
+    display: block;
+}
+
+[data-art] canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+}
+
 /* Small square drawings, side by side also on a phone */
 .nite-screens.icons {
     grid-template-columns: repeat(3, minmax(0, 190px));
@@ -1315,6 +1346,14 @@ html:has(.gallery[open]) {
     position: absolute;
     inset: 0;
     height: min(100cqh, 100cqw * var(--frame-height) / var(--frame-width), 1400px);
+    margin: auto;
+}
+
+.gallery-stage [data-art] {
+    position: absolute;
+    inset: 0;
+    width: min(100cqw, 100cqh, 800px);
+    height: min(100cqw, 100cqh, 800px);
     margin: auto;
 }
 

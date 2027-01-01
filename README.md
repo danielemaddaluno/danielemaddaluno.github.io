@@ -28,6 +28,7 @@ what it relates to:
   nothing to regenerate. The version number is in `config.js` too.
 - On the project pages a click on a picture opens it at full window size, with its caption; the
   arrows (or a swipe) go through all the pictures of the page.
+- The animations of the Arts page are drawn live on a canvas by [`assets/js/arts.js`](assets/js/arts.js).
 - Light and dark themes follow the visitor's system setting.
 - **GDPR-friendly by design.** Google Analytics 4 loads only after the visitor clicks *Accept*
   in a small banner in the bottom-right corner (*Decline* and the × are just as easy), and only on
@@ -37,9 +38,9 @@ what it relates to:
 ## Run locally
 
 ```sh
-./run.sh            # serves the site at http://localhost:3000 (needs python3)
-./run.sh 8080       # or on another port
-./run.sh 3000 0.0.0.0   # also from a phone on the same network
+./run.sh            # serves the site at http://localhost:8080 (needs python3)
+./run.sh 9000       # or on another port
+./run.sh 8080 0.0.0.0   # also from a phone on the same network
 ```
 
 You can also open `index.html` directly in the browser: everything works without a server.
@@ -50,7 +51,7 @@ The tests are plain HTML and JavaScript too: a page that runs in any browser.
 
 | How | What runs |
 |---|---|
-| `./run.sh`, then open <http://localhost:3000/tests/> | Everything |
+| `./run.sh`, then open <http://localhost:8080/tests/> | Everything |
 | Open `tests/index.html` from disk | Everything except the page and integration checks, which need HTTP (shown as skipped) |
 | `tests/run.sh` | Everything, headless in Chrome; prints the result and exits with 1 on failure |
 
@@ -92,7 +93,7 @@ Then run the tests.
 
 ```
 index.html                Home page with the project list
-projects/<name>/          Pages of a project (jobgate, vocabia, chinastic, nite, traderbay): index.html is the overview,
+projects/<name>/          Pages of a project (jobgate, xlearno, vocabia, chinastic, nite...): index.html is the overview,
                           the other files are its subpages
 privacy.html              Privacy and cookie notice
 404.html                  "Page not found" page served by GitHub Pages

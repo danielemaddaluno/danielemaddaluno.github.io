@@ -1,6 +1,6 @@
 /*
  * Browser tests for madx.it. Open tests/index.html (file:// runs everything except the
- * HTTP suites) or, better, run ./run.sh and open http://localhost:3000/tests/.
+ * HTTP suites) or, better, run ./run.sh and open http://localhost:8080/tests/.
  * Headless: tests/run.sh
  *
  * No network: the GitHub API is never called. Integration tests seed the same
@@ -21,10 +21,12 @@
     const PAGES = [
         'index.html',
         ...['index', 'access', 'students', 'companies', 'staff'].map((name) => `projects/jobgate/${name}.html`),
+        'projects/xlearno/index.html',
         ...['index', 'play', 'places', 'technology'].map((name) => `projects/vocabia/${name}.html`),
         ...['index', 'watch-and-read', 'characters', 'words'].map((name) => `projects/chinastic/${name}.html`),
         ...['index', 'android', 'ios', 'backend', 'website', 'design'].map((name) => `projects/nite/${name}.html`),
         ...['index', 'backend', 'trading-desk', 'website'].map((name) => `projects/traderbay/${name}.html`),
+        ...['subtitlit', 'cardreader', 'arts', 'screenlight', 'itnews'].map((name) => `projects/${name}/index.html`),
         'privacy.html', '404.html',
     ];
     // Path from the folder of a page to the root of the site: "" or "../../".
@@ -488,13 +490,16 @@
         }
     }, { http: true });
 
-    test('Pages', 'videos: small files of this site, silent, started only by the visitor', async () => {
+    test('Pages', 'videos: small files of this site, started only by the visitor, silent unless they say so', async () => {
         for (const page of PAGES) {
             const doc = await fetchPage(page);
             for (const video of doc.querySelectorAll('video')) {
                 const src = video.querySelector('source').getAttribute('src');
                 const where = `${page}: ${src}`;
-                assert(video.controls && video.hasAttribute('muted') && video.hasAttribute('playsinline'), `${where} needs controls, muted and playsinline`);
+                assert(video.controls && video.hasAttribute('playsinline'), `${where} needs controls and playsinline`);
+                const sound = video.hasAttribute('data-sound');
+                equal(video.hasAttribute('muted'), !sound, `${where} is muted, or has data-sound`);
+                if (sound) assert(/voice|sound/i.test(video.closest('figure').querySelector('figcaption').textContent), `${where}: the caption must announce the sound`);
                 assert(!video.autoplay && video.getAttribute('preload') === 'none', `${where} must wait for the visitor`);
                 assert(video.hasAttribute('width') && video.hasAttribute('height'), `${where} needs width and height`);
                 assert((video.getAttribute('aria-label') || '').trim(), `${where} needs an aria-label`);
@@ -509,6 +514,37 @@
         }
     }, { http: true });
 
+    test('Pages', 'videos: the server can send a part of the file, or one could not jump ahead', async () => {
+        const res = await fetch('../assets/images/cardreader/scan.mp4', { headers: { Range: 'bytes=1000-1099' }, cache: 'no-store' });
+        equal(res.status, 206, 'status');
+        equal((await res.arrayBuffer()).byteLength, 100, 'bytes received');
+        assert(/^bytes 1000-1099\/\d+$/.test(res.headers.get('content-range')), 'content-range');
+    }, { http: true });
+
+    test('Pages', 'animations: each one is known to arts.js, moves, and lies on a picture', async () => {
+        const used = [];
+        for (const page of PAGES) {
+            const doc = await fetchPage(page);
+            const arts = [...doc.querySelectorAll('[data-art]')];
+            equal(Boolean(doc.querySelector('script[src$="/arts.js"]')), arts.length > 0, `${page}: arts.js`);
+            arts.forEach((art) => {
+                assert(art.querySelector('img[alt]'), `${page}: ${art.dataset.art} needs its picture`);
+                used.push(art.dataset.art);
+            });
+        }
+        equal(used.sort(), [...window.PortfolioArts.names].sort(), 'animations of the page and of arts.js');
+        const canvas = document.createElement('canvas');
+        canvas.width = 80;
+        canvas.height = 80;
+        window.PortfolioArts.names.forEach((name) => {
+            const shots = [1, 2.2].map((seconds) => {
+                window.PortfolioArts.draw(name, canvas, seconds);
+                return canvas.toDataURL();
+            });
+            assert(shots[0] !== shots[1], `${name} does not move`);
+        });
+    }, { http: true });
+
     test('Pages', 'mascot: the finished logo is in the page, above the title, and the script only where it is', async () => {
         for (const page of PAGES) {
             const doc = await fetchPage(page);
@@ -520,6 +556,21 @@
             assert(mascot.getAttribute('aria-label').includes('Little C Dragon'), 'the mascot has a text for screen readers');
             assert(mascot.innerHTML.includes(window.LittleDragon.LOGO.body), 'the drawing is the one the dragon ends on');
             assert(mascot.querySelector('.mascot-eyes'), 'the eyes that blink');
+        }
+    }, { http: true });
+
+    test('Pages', 'logos: xlearno and its tools show theirs above the title, with a text and eyes that blink', async () => {
+        const withLogo = ['xlearno', 'vocabia', 'chinastic'].map((id) => `projects/${id}/index.html`);
+        for (const page of PAGES) {
+            const logos = (await fetchPage(page)).querySelectorAll('.mascot');
+            equal(logos.length, withLogo.includes(page) ? 1 : 0, `${page}: logos`);
+            logos.forEach((logo) => {
+                equal(logo.nextElementSibling.tagName, 'H1', `${page}: the logo is right above the title`);
+                equal(logo.getAttribute('role'), 'img', `${page}: role of the logo`);
+                assert(logo.getAttribute('aria-label').includes(page.split('/')[1].slice(1)), `${page}: the logo needs a text with the name`);
+                equal(logo.querySelectorAll('.mascot-eyes').length, 1, `${page}: eyes`);
+                equal(logo.classList.contains('mascot-blink'), !logo.hasAttribute('data-dragon'), `${page}: dragon.js already makes its mascot blink`);
+            });
         }
     }, { http: true });
 
@@ -671,7 +722,7 @@
     }, { http: true });
 
     test('Pages', 'no personal email addresses in pages and scripts', async () => {
-        const files = PAGES.concat(['assets/js/config.js', 'assets/js/layout.js', 'assets/js/main.js', 'assets/js/analytics.js', 'assets/js/gallery.js', 'assets/js/dragon.js', 'README.md', 'CLAUDE.md']);
+        const files = PAGES.concat(['assets/js/config.js', 'assets/js/layout.js', 'assets/js/main.js', 'assets/js/analytics.js', 'assets/js/gallery.js', 'assets/js/dragon.js', 'assets/js/arts.js', 'README.md', 'CLAUDE.md']);
         for (const file of files) {
             const found = (await fetchText(file)).match(EMAIL_RE) || [];
             const extra = found.filter((e) => !ALLOWED_EMAILS.includes(e.toLowerCase()));

@@ -86,10 +86,16 @@ index.html            Home: avatar, name, bio, links, type filters and the singl
 projects/<id>/        Pages of a project, same folder name as its id in config.js and as its images:
                       index.html is the overview, the other files are its subpages
   jobgate/            index (with the two real cases), access, students, companies, staff
+  xlearno/            index only: the home of the family Vocabia and Chinastic belong to
   vocabia/            index, play (the three modes, with a video each), places, technology
   chinastic/          index, watch-and-read, characters, words
   nite/               index (2017-2019, discontinued), android, ios, backend, website, design
   traderbay/          index (2021-2022, discontinued), backend, trading-desk, website
+  cardreader/         index only (2021)
+  subtitlit/          index only (2022)
+  arts/               index only: the animations of arts.js
+  screenlight/        index only (2014)
+  itnews/             index only (2013-2019)
 privacy.html          Privacy and cookie notice (keep in sync with analytics.js)
 404.html              Served by GitHub Pages for missing paths (<base href="/">)
 assets/css/style.css  All styles; colors are custom properties on :root with a dark override
@@ -100,6 +106,7 @@ assets/js/main.js     Fetches repos, merges them with config.js, renders the lis
                       exposes window.PortfolioCore for the tests
 assets/js/gallery.js  Image viewer of the project pages (see "Pictures and the image viewer")
 assets/js/dragon.js   Little C Dragon at the top of projects/chinastic/index.html (see "The mascot of Chinastic")
+assets/js/arts.js     Animations of projects/arts/index.html (see "The animations of Arts")
 assets/js/analytics.js  Consent banner + Google Analytics 4, window.madxTrack()
 assets/images/        avatar.tiff (source), avatar.jpg, favicon-32.png, apple-touch-icon.png
 assets/images/phones/ Frames of the phones around the pictures (see "Phones around the pictures")
@@ -108,7 +115,7 @@ tests/index.html      Test page: loads style.css, the scripts it tests, harness.
 tests/harness.js      ~100-line test runner (T.test, T.assert, T.equal, T.waitFor)
 tests/tests.js        The tests
 tests/run.sh          Headless run with Chrome; exit code 1 on failure
-sitemap.xml, robots.txt, CNAME, .nojekyll, run.sh (python3 -m http.server, port 3000)
+sitemap.xml, robots.txt, CNAME, .nojekyll, run.sh (local server in Python, port 8080)
 ```
 
 ### Common parts: change them in one place
@@ -120,7 +127,7 @@ browser, on GitHub Pages and from disk alike:
 |---|---|
 | Version number, contact address, name in the bar and in the footer | `site` in `config.js` |
 | Pages of a project, their names and their order | `pages` of the project in `config.js` |
-| Addresses where a project is online (the two JobGate portals, chinastic.com) | `sites` of the project in `config.js` |
+| Addresses where a project is online (the two JobGate portals, xlearno.com, chinastic.com) | `sites` of the project in `config.js` |
 | Note at the end of the pages of a project ("the data is invented"...) | `note` of the project in `config.js` |
 | Markup of bar, links to the previous and next page, footer | `layout.js`, with the styles `.bar`, `.pager`, `.footer` |
 
@@ -260,20 +267,39 @@ into the logo: about 4 seconds, once for each visit of the page, then it only bl
 - The shapes and the journey come from Chinastic (its `src/lib/dragon.ts`). If the logo changes there, change
   `LOGO` in `dragon.js` and the `<svg>` in the page together (a test checks that they match), and retake the pictures.
 
+### The logos of xlearno and Vocabia
+
+They stand in the same place (`.mascot`, owner's request of 2026-12-30 for Vocabia), drawn in the page as an inline
+SVG; with `mascot-blink` the eyes blink, in CSS only, and not with "reduce motion" on. The drawings come from the
+program that makes all the letters of xlearno (its `site/letters.js`; copies in Vocabia's `public/logo.svg` and in
+xlearno's favicon): if they change there, change them here and retake the pictures. The x is shown in its frame,
+because without it the dark letter would get lost in dark mode.
+
+## The animations of Arts
+
+`arts.js` draws them live on a `<canvas>` (owner's request, 2026-12-31: GIFs weighed 16 MB). `data-art="<name>"` on the
+link of a picture puts the canvas on top of it, in the page and in the image viewer. The picture (800x800 WebP, a frame
+drawn by the same code) is what one sees without JavaScript or with "reduce motion" on. Only the animations on the screen are
+drawn. The owner chose these nine: do not add the others of the collection. Keep the credit to the OpenProcessing sketch.
+
 ## Videos
 
-Short clips of the applications (Vocabia and Chinastic), files of this site like the pictures: no YouTube,
+Short clips of the applications (xlearno, Vocabia, Chinastic, CardReader and Subtitl'it), files of this site like the pictures: no YouTube,
 no embeds, so no new recipient of data. A test checks these rules:
 
 - `<video class="nite-shot" controls muted loop playsinline preload="none" width height poster aria-label>`
   inside a `<figure>` with its `<figcaption>`: nothing is downloaded or played until the visitor presses play;
-- MP4 (H.264, 30 fps, 1280x800), no audio track, 15-30 seconds, under 3 MB, with `-map_metadata -1` and
+- the exception is CardReader, whose voice is part of what it does (owner's request, 2026-12-31): `data-sound` instead of
+  `muted loop`, and a caption that announces it. The voice was recorded from the app itself, which uses the one of Android.
+  **Never use the voices of macOS**: their licence does not allow publishing them;
+- MP4 (H.264, 30 fps, 1280x800), no audio track (but for the exception above), 15-30 seconds, under 3 MB, with `-map_metadata -1` and
   `-movflags +faststart`. The poster is a frame of the clip, `<name>-poster.webp`;
 - the rules of the screenshots below apply too: local copy, invented data, and the note on the page says
   that clips are silent and shortened.
 
-Safari plays a video only from a server that supports range requests: GitHub Pages does, `./run.sh` does
-not. To see the videos locally use Chrome or Firefox, or open the page from disk.
+Browsers jump to another point of a video (and Safari plays it at all) only if the server can send a part of a
+file: GitHub Pages does, and so does `./run.sh`, which adds this to the web server of Python (2026-12-31; a test checks it).
+Do not go back to a plain `python3 -m http.server`.
 
 ## Screenshots of real applications
 
@@ -378,8 +404,8 @@ sips -s format png -z 32 32 avatar.tiff --out favicon-32.png
 ## Run and check
 
 ```sh
-./run.sh            # http://localhost:3000, only from this computer; tests at /tests/
-./run.sh 3000 0.0.0.0   # also from a phone on the same network
+./run.sh            # http://localhost:8080, only from this computer; tests at /tests/
+./run.sh 8080 0.0.0.0   # also from a phone on the same network
 open index.html     # file:// must keep working too
 tests/run.sh        # headless tests (python3 + Chrome); prints PASS/FAIL, exit 1 on failure
 ```
@@ -387,7 +413,7 @@ tests/run.sh        # headless tests (python3 + Chrome); prints PASS/FAIL, exit 
 Before calling a change done: tests pass, and a look at light and dark mode, a ~375px wide
 viewport and the browser console (no errors). Headless Chrome can screenshot pages, e.g.
 `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --window-size=1280,1600
---virtual-time-budget=8000 --screenshot=out.png http://localhost:3000/` (its minimum window width
+--virtual-time-budget=8000 --screenshot=out.png http://localhost:8080/` (its minimum window width
 is about 500px, which is already the mobile layout).
 
 ## Git and deploy
@@ -436,13 +462,22 @@ Then update the **Status** section below.
   the work of others (the website, the programme, the business). Everything stated about the back end was
   checked in its Git history. The pages offer nothing and say they are not investment advice. `date` is
   the last day of development.
+- **xlearno** (added on 2026-12-30, owner's request) is the home of the family of tools Vocabia and Chinastic
+  belong to. **One page is enough** (owner's request): it presents the page itself, the x and its animation, and
+  leads to the pages of the two tools, which in turn have a short "Part of xlearno". It comes before them in
+  `config.js`, so that the links at the end of the pages lead through the family in order. The two tools have
+  separate accounts: never write that one account opens both.
 - **Vocabia** and **Chinastic** are projects in context `education` (added on 2026-12-24, owner's request,
   with videos). They are **presented as finished products, in the present tense** (owner's request): no
   "in development", "coming soon" or similar. Every page of Chinastic links `chinastic.com` (owner's request,
-  2026-12-28): under the title on the overview, at the end on the others. Vocabia has no external link; when
-  there is an address to give, add it the same way: `sites` in `config.js` and a
-  `<ul class="portals" data-sites></ul>` in each of its pages. The videos in Chinastic's library are invented
+  2026-12-28) and every page of Vocabia links `xlearno.com/vocabia` (2026-12-30): under the title on the overview, at
+  the end on the others. The videos in Chinastic's library are invented
   and drawn for these pictures: never show the real ones, which belong to others. Keep the credits of dictionary, strokes and flags on its overview page.
+- **CardReader, Subtitl'it, Arts, ScreenLight and ITNews** (added on 2026-12-31, owner's request) come from private
+  repositories: say what they do, never refer to their code. `date` is the last day of the month with most of their commits.
+  The school where CardReader is used is not named. The newspapers in the pictures of ITNews are invented. Of the two
+  torch apps of 2014 only ScreenLight is shown (owner's request). Subtitl'it went on for a few years and no longer exists,
+  ITNews and ScreenLight are no longer on the store: the pages say so, and link nothing.
 - **One folder per project** (owner's request, 2026-12-24): `projects/<id>/`, like `assets/images/<id>/`.
   Before, the pages were in the root as `jobgate-*.html` and `nite-*.html`; those addresses were never
   released, so there are no redirects. `index.html`, `privacy.html` and `404.html` stay in the root
@@ -468,11 +503,12 @@ Then update the **Status** section below.
 
 ## Status (update this section when things change)
 
-As of 2026-12-28:
+As of 2026-12-31:
 
-- **Ready, not released yet:** the pages of Vocabia and Chinastic, with the first videos of the site; the new
-  navigation, with the common parts in one place; Chinastic with its new logo, home page and mascot,
-  and the link to chinastic.com; phone pictures inside a phone.
+- **Ready, not released yet (2.2.0):** the pages of Vocabia and Chinastic, with the first videos of the site; the page of
+  xlearno; the pages of CardReader, Subtitl'it, Arts, ScreenLight and ITNews; the new navigation, with the common parts in one place; Chinastic with its new logo, home page and mascot;
+  Vocabia with its new logo and colours, all its pictures with the interface and its videos retaken; the links to
+  xlearno.com, xlearno.com/vocabia and chinastic.com; phone pictures inside a phone; `run.sh` on port 8080, with videos that can be moved forward.
 - **Latest release: 2.1.2.** Only this file and the version number changed.
 - 2.1.1 brought fixes only: consent choices apply to all the open tabs, a malformed address
   (`/#%`) no longer breaks the filters, lighter greys brought to a readable contrast, `run.sh` answers only

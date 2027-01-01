@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CardReader · Daniele Maddaluno</title>
+    <meta name="description" content="An Android app that turns a phone with NFC into a card reader for schools: hold a card near it and it shows, records and reads aloud whose card it is.">
+    <meta name="author" content="Daniele Maddaluno">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+    <link rel="canonical" href="https://madx.it/projects/cardreader/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Daniele Maddaluno">
+    <meta property="og:title" content="CardReader, a phone that recognises school cards">
+    <meta property="og:description" content="An Android app that turns a phone with NFC into a card reader for schools: hold a card near it and it shows, records and reads aloud whose card it is.">
+    <meta property="og:url" content="https://madx.it/projects/cardreader/">
+    <meta property="og:image" content="https://madx.it/assets/images/cardreader/cover.jpg">
+    <link rel="icon" href="../../assets/images/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="../../assets/js/analytics.js" defer></script>
+    <script src="../../assets/js/config.js" defer></script>
+    <script src="../../assets/js/layout.js" defer></script>
+    <script src="../../assets/js/main.js" defer></script>
+    <script src="../../assets/js/gallery.js" defer></script>
+</head>
+<body>
+    <header class="bar" data-bar><a class="bar-back" href="../../index.html">Projects</a></header>
+
+    <div class="wrapper">
+        <main class="page">
+            <h1>CardReader</h1>
+            <p class="lead">Hold a school card near the phone, and the phone says whose it is.</p>
+            <p class="nite-facts"><span class="tag" data-context="education">Education</span> <span class="kind">App</span> <span class="kind">2021</span> <span class="kind">Android</span> <span class="kind">NFC</span></p>
+
+            <section class="nite-gallery">
+                <h2>A card, a name</h2>
+                <p>At school the same card opens the printers and is recorded in PaperCut, the program that manages them. CardReader reads its number through NFC, asks PaperCut who the owner is and shows the answer. Press play to see, and hear, two cards: one that is known and one that is not.</p>
+                <div class="nite-wide nite-screens">
+                    <figure>
+                        <video class="nite-shot" controls data-sound playsinline preload="none" width="1280" height="800" poster="../../assets/images/cardreader/scan-poster.webp" aria-label="Video of CardReader: a student card comes near a phone, which shows the name Giulia Bianchi; a second card is not associated with anybody; then the settings switch the app to its light theme and the first card is read again">
+                            <source src="../../assets/images/cardreader/scan.mp4" type="video/mp4">
+                        </video>
+                        <figcaption><strong>A simulated scan</strong>A known card, an unknown one, then the light theme. With the voice of the app</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section class="nite-gallery">
+                <h2>The three screens of a scan</h2>
+                <p>There is nothing to press: the app waits for a card, and each new one takes the place of the last.</p>
+                <div class="nite-wide nite-phones">
+                    <figure>
+                        <a class="nite-shot" href="../../assets/images/cardreader/dark-empty.webp" data-phone="android"><img src="../../assets/images/cardreader/dark-empty.webp" alt="CardReader in its dark theme, waiting for a card" width="600" height="1200" loading="lazy"></a>
+                        <figcaption><strong>Waiting</strong>Bring a card near the back of the phone</figcaption>
+                    </figure>
+                    <figure>
+                        <a class="nite-shot" href="../../assets/images/cardreader/dark-found.webp" data-phone="android"><img src="../../assets/images/cardreader/dark-found.webp" alt="CardReader shows number, name and email address of the owner of a card" width="600" height="1200" loading="lazy"></a>
+                        <figcaption><strong>Found</strong>Number of the card, name and email</figcaption>
+                    </figure>
+                    <figure>
+                        <a class="nite-shot" href="../../assets/images/cardreader/dark-unknown.webp" data-phone="android"><img src="../../assets/images/cardreader/dark-unknown.webp" alt="CardReader shows that a card is not associated with anybody" width="600" height="1200" loading="lazy"></a>
+                        <figcaption><strong>Not associated</strong>The card works, but it belongs to nobody yet</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <div class="prose">
+                <h2>What it is for</h2>
+                <p>A lost card finds its owner in a second. And because every scan can be recorded
+                    with a label chosen by whoever holds the phone, the same app notes who passed
+                    by: at the entrance, in a laboratory, at an event.</p>
+                <ul>
+                    <li><strong>It speaks:</strong> the name is read aloud, so there is no need to
+                        look at the screen while people walk past.</li>
+                    <li><strong>It tells how it went:</strong> three small signs at the bottom
+                        confirm the owner was found, the scan recorded and the name read.</li>
+                    <li><strong>It is for the staff:</strong> the names come from the system of the
+                        school, and the app was made to be used only there.</li>
+                </ul>
+            </div>
+
+            <section class="nite-gallery">
+                <h2>Settings, dark and light</h2>
+                <p>Voice, theme and label are a tap away. The dark theme is blue on black, the light one is orange on ivory.</p>
+                <div class="nite-wide nite-phones">
+                    <figure>
+                        <a class="nite-shot" href="../../assets/images/cardreader/dark-settings.webp" data-phone="android"><img src="../../assets/images/cardreader/dark-settings.webp" alt="The settings of CardReader in the dark theme" width="600" height="1200" loading="lazy"></a>
+                        <figcaption><strong>Settings, dark</strong>Voice, theme, label of the scans</figcaption>
+                    </figure>
+                    <figure>
+                        <a class="nite-shot" href="../../assets/images/cardreader/light-settings.webp" data-phone="android"><img src="../../assets/images/cardreader/light-settings.webp" alt="The settings of CardReader in the light theme" width="600" height="1200" loading="lazy"></a>
+                        <figcaption><strong>Settings, light</strong>The same page after one tap</figcaption>
+                    </figure>
+                    <figure>
+                        <a class="nite-shot" href="../../assets/images/cardreader/light-tag.webp" data-phone="android"><img src="../../assets/images/cardreader/light-tag.webp" alt="A window of CardReader asks for the label of the next scans" width="600" height="1200" loading="lazy"></a>
+                        <figcaption><strong>The label</strong>Written next to every scan that follows</figcaption>
+                    </figure>
+                    <figure>
+                        <a class="nite-shot" href="../../assets/images/cardreader/light-found.webp" data-phone="android"><img src="../../assets/images/cardreader/light-found.webp" alt="CardReader in its light theme shows the owner of a card" width="600" height="1200" loading="lazy"></a>
+                        <figcaption><strong>Found, light</strong>The same card, in the other theme</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <p class="nite-note"><span data-note></span></p>
+        </main>
+
+        <footer class="footer" data-footer><p><a href="../../privacy.html">Privacy</a></p></footer>
+    </div>
+</body>
+</html>

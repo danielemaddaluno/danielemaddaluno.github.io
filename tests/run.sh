@@ -3,7 +3,7 @@
 # Needs python3 and Google Chrome (or Chromium). Set CHROME=/path/to/chrome to choose one.
 #
 # The tests themselves are plain HTML/JS: you can also run ./run.sh and open
-# http://localhost:3000/tests/ in any browser.
+# http://localhost:8080/tests/ in any browser.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -21,11 +21,11 @@ if [ -z "${CHROME:-}" ]; then
     done
 fi
 if [ -z "${CHROME:-}" ]; then
-    echo "Chrome/Chromium not found: set CHROME=/path/to/chrome, or open http://localhost:3000/tests/ after ./run.sh" >&2
+    echo "Chrome/Chromium not found: set CHROME=/path/to/chrome, or open http://localhost:8080/tests/ after ./run.sh" >&2
     exit 2
 fi
 
-python3 -m http.server "$PORT" --bind 127.0.0.1 >/dev/null 2>&1 &
+./run.sh "$PORT" >/dev/null 2>&1 &
 SERVER=$!
 PROFILE="$(mktemp -d)"
 trap 'kill "$SERVER" 2>/dev/null || true; rm -rf "$PROFILE"' EXIT INT TERM
@@ -40,7 +40,7 @@ REPORT="$(printf '%s\n' "$DOM" | awk '/<pre id="report">/ { f = 1 } f { print } 
     -e 's/&lt;/</g' -e 's/&gt;/>/g' -e 's/&quot;/"/g' -e 's/&amp;/\&/g')"
 
 if [ -z "$REPORT" ]; then
-    echo "No test report: the test page did not finish (open http://localhost:3000/tests/ to see why)." >&2
+    echo "No test report: the test page did not finish (open http://localhost:8080/tests/ to see why)." >&2
     exit 1
 fi
 printf '%s\n' "$REPORT"
